@@ -30,8 +30,9 @@ Xiaohongshu is already authenticated in the in-app browser. Read the title/descr
 - Production startup recovery: blocked blob, failed asset retry and Canvas renderer all passed.
 - Six-species fruit/growth browser regression passed: 36 real quiz pickups and 36 feeding actions, independent inventories, measured growing/guardian sizes and reload preservation. Legal fixture checkpoints are used between pickups, separately from the full walking campaign.
 - 62 runtime images retain exact dimensions and alpha bytes; original PNGs remain. Encoded images total 23,865,012 bytes versus 118,928,808 before. Four WOFF2 fonts replace duplicate WOFF+WOFF2 delivery.
-- Fresh static package: 60 files / 26,066,885 bytes; ZIP 24,536,797 bytes, below 25,000,000. Index is at archive root; no test harness shipped.
+- Final static package: 60 files / 26,066,883 bytes; ZIP 24,536,793 bytes, below 25,000,000. Index is at archive root; no test harness shipped. Package: `D:/shadow-beneath-work/release/final/阴影之下_完整六幕_推理版.zip`.
 - Reports, tool downloads and release package are under `D:/shadow-beneath-work`.
 - Existing browser/system narration remains; no claim of newly generated or recorded voices, 3D conversion or unobservable credit usage.
 - Published gameplay commit `47c7467`; Pages run `52635671884` succeeded. Public HTML references the exact candidate `index-BXtMW8uB.js` / `index-CYGsvB8l.css` bundles. Real public-browser smoke passed new-game intro, fresh no-pet tutorial, movement, evidence board and M/L/P/H open/close.
 - The actual ZIP was extracted under `/school/project/` in an isolated D-drive directory and passed the same production-entry smoke; root/subpath relative assets remain functional.
+- Visual follow-up: task notifications move to the upper-center lane instead of the player's face, wrap within that lane, and replace the previous notification rather than piling up. Production mobile's nine scenarios pass after this polish; TypeScript and the final static build pass.

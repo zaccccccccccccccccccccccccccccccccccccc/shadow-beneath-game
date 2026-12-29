@@ -2170,7 +2170,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private showToast(message: string): void {
-    const text = localizedText(this, WIDTH / 2, this.touchLayout ? 90 : 328, wrapCjkText(message, this.touchLayout ? 24 : 58), { fontSize: this.touchLayout ? '23px' : '18px', color: '#fff0cf', backgroundColor: '#102631ed', padding: { x: 22, y: 12 }, align: 'center' })
+    this.clearToasts();
+    const text = localizedText(this, WIDTH / 2, 90, wrapCjkText(message, this.touchLayout ? 24 : 32), { fontSize: this.touchLayout ? '23px' : '18px', color: '#fff0cf', backgroundColor: '#102631ed', padding: { x: 22, y: 12 }, align: 'center' })
       .setOrigin(0.5).setScrollFactor(0).setDepth(120);
     this.activeToasts.add(text);
     this.tweens.add({ targets: text, alpha: 0, delay: 1700, duration: 250, onComplete: () => { this.activeToasts.delete(text); text.destroy(); } });
