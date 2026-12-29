@@ -14,7 +14,7 @@ Use a responsive DOM board above the Phaser notebook so Chinese text wraps fully
 - [x] Implement responsive evidence board with connecting lines, feedback, progress, keyboard/touch support and notebook entry.
 - [x] Verify fresh, acquired, incorrect/correct match, save/reload, new-game reset and all six act datasets.
 - [x] Browser-test desktop and mobile, all six act transitions, and existing menus/rewards.
-- [ ] Review changes, publish to original Pages, verify public entry and report limitations honestly.
+- [x] Review changes, publish to original Pages, verify public entry and report limitations honestly.
 
 ## Research observed
 
@@ -33,3 +33,5 @@ Xiaohongshu is already authenticated in the in-app browser. Read the title/descr
 - Fresh static package: 60 files / 26,066,885 bytes; ZIP 24,536,797 bytes, below 25,000,000. Index is at archive root; no test harness shipped.
 - Reports, tool downloads and release package are under `D:/shadow-beneath-work`.
 - Existing browser/system narration remains; no claim of newly generated or recorded voices, 3D conversion or unobservable credit usage.
+- Published gameplay commit `47c7467`; Pages run `52635671884` succeeded. Public HTML references the exact candidate `index-BXtMW8uB.js` / `index-CYGsvB8l.css` bundles. Real public-browser smoke passed new-game intro, fresh no-pet tutorial, movement, evidence board and M/L/P/H open/close.
+- The actual ZIP was extracted under `/school/project/` in an isolated D-drive directory and passed the same production-entry smoke; root/subpath relative assets remain functional.
