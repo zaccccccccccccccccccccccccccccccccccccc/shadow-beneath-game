@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { isDialogueVoiceEnabled, setDialogueVoiceEnabled } from './dialogue-voice';
 import { trackSceneLoading, sceneAssetsFailed } from './scene-loading';
-import tutorialBackground from '../assets/tutorial-courtyard.png';
-import protagonistBust from '../assets/character-protagonist-expressions.png';
-import mentorBust from '../assets/rong-jie-expressions.png';
+import tutorialBackground from '../assets/optimized/tutorial-courtyard.webp';
+import protagonistBust from '../assets/optimized/character-protagonist-expressions.webp';
+import mentorBust from '../assets/optimized/rong-jie-expressions.webp';
 import { prologueAutoAdvanceMs, prologueCards } from './scene-flow';
 import { getPlayerName } from './profile';
 import { getLocale, localizedText, prologueCopy, t } from './localization';

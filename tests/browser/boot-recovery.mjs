@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {createServer} from 'vite';
+import {build,preview} from 'vite';
 const {chromium}=await import('../../outputs/browser-deps/node_modules/playwright/index.mjs');
-const root=fileURLToPath(new URL('../../',import.meta.url)),out=root+'/outputs/boot-recovery';await mkdir(out,{recursive:true});
-const server=await createServer({root,cacheDir:out+'/vite-cache',server:{host:'127.0.0.1',port:21817,hmr:false,watch:{ignored:['**/outputs/**']}}});await server.listen();
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const root=fileURLToPath(new URL('../../',import.meta.url)),out=(process.env.SHADOW_REPORT_ROOT||root+'/outputs')+'/boot-recovery';await mkdir(out,{recursive:true});
+await build({root,configFile:false,base:'./',logLevel:'warn',build:{outDir:out+'/site',emptyOutDir:false}});
+const server=await preview({root,configFile:false,base:'/',build:{outDir:out+'/site'},preview:{host:'127.0.0.1',port:21817}});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--no-proxy-server','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const report={cases:[],errors:[]};
 try {
  for(const mode of ['blocked-blob','asset-failure-retry','canvas-renderer']) {
@@ -27,4 +28,4 @@ try {
   }catch(e){report.cases.push({mode,status:'failed',error:String(e.stack||e),errors});process.exitCode=1;console.error('FAIL',mode,e.message);await page.screenshot({path:out+'/'+mode+'-failed.png'});}
   finally{await context.close();}
  }
-}finally{await browser.close();await server.close();await writeFile(out+'/report.json',JSON.stringify(report,null,2));}
+}finally{await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));await writeFile(out+'/report.json',JSON.stringify(report,null,2));}

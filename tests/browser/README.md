@@ -67,4 +67,10 @@ Screenshots are taken after font readiness. Gameplay waits poll actual state; th
 - `node tests/browser/movement-regression.mjs`: 19 isolated actual-browser cases covering all WASD/arrow directions, independent mouse aim, mouse-click/WASD handoff, opaque HUD versus adjacent ground, touch-axis handoff, four real source-frame alpha anchors, idle, exact short/long route arrival, wall sliding, and route cleanup across portals. Set `MOVEMENT_CASES` to comma-separated case names for debugging. The touch-axis case dispatches the same custom event as the DOM joystick; physical touch joystick operation is separately covered by `production-mobile.mjs`.
 - `node tests/browser/public-smoke.mjs`: after deployment, opens the real GitHub Pages URL in a clean browser, starts fresh, skips intro, verifies no pet, real left/right arrow movement through persisted checkpoints, and M/L/P/H panels. `GAME_PREVIEW_URL` can override the URL.
 
-The production build excludes this harness; it contains no `sandboxGame` runtime export. Each script writes dated evidence under ignored `outputs/`.
+The production build excludes this harness; it contains no `sandboxGame` runtime export. Set `SHADOW_REPORT_ROOT=D:/shadow-beneath-work/reports` to keep campaign, mobile, animation and public-smoke reports on D instead of `outputs/`.
+
+- `node tests/browser/evidence-board.mjs`: compiled isolated UI and world harnesses; all six datasets at desktop, landscape and portrait sizes; locked cards, wrong/correct pairs, save/reload/reset, input isolation and previous-act review using a successfully earned campaign save. Reports default to D; override with `SHADOW_REPORT_DIR`.
+- `node tests/browser/four-way-animation.mjs`: compiled world sandbox, six species × three growth forms × four directions (72 combinations), player vertical alternation and pets stopping. Reads the earned campaign report from the same report root.
+- `node tests/browser/boot-recovery.mjs`: compiled production entry; blocked blob fallback, failed image retry, and Canvas renderer. No sandbox runtime exports.
+
+Compiled browser-test builds and disposable Chrome profiles are separate from the final site. On Windows, set `TEMP` and `TMP` to `D:/shadow-beneath-work/tmp` for these runs.

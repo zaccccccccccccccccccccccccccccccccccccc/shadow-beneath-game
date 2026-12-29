@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Evidence board UI harness</title>
+<body style="margin:0;background:#102631;color:#f4ead4"><button id="open-empty">未取得證據</button><button id="open-earned">已取得證據</button><button id="new-game">新遊戲</button>
+<script type="module">
+import {openEvidenceBoard} from '/src/game/evidence-board-ui.ts';
+import {evidenceBoards} from '/src/game/evidence-board.ts';
+import {startFreshGame} from '/src/game/save-session.ts';
+const chapter=Number(new URLSearchParams(location.search).get('chapter'))||1;
+const board=evidenceBoards.find(b=>b.chapter===chapter);
+// Read-only definition for this isolated UI harness; never shipped in production.
+window.evidenceDefinition=board;
+const open=earned=>openEvidenceBoard({chapter,acquired:earned?[...new Set(board.cards.flatMap(c=>c.requires))]:[],onClose:()=>document.body.dataset.closed='true'});
+document.querySelector('#open-empty').onclick=()=>open(false);
+document.querySelector('#open-earned').onclick=()=>open(true);
+document.querySelector('#new-game').onclick=()=>startFreshGame(localStorage);
+document.body.dataset.ready='true';
+</script></body></html>

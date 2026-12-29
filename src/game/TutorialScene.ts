@@ -5,10 +5,10 @@ import { allowsPointerNavigation, canEnterActOne, type TutorialStep } from './sc
 import { isClueRevealed } from './discovery';
 import { localizedText, t } from './localization';
 import { setMusicZone } from './music';
-import tutorialBackground from '../assets/tutorial-courtyard.png';
-import playerBack from '../assets/player-lantern.png';
-import playerLeft from '../assets/player-left.png';
-import playerRight from '../assets/player-right.png';
+import tutorialBackground from '../assets/optimized/tutorial-courtyard.webp';
+import playerBack from '../assets/optimized/player-lantern.webp';
+import playerLeft from '../assets/optimized/player-left.webp';
+import playerRight from '../assets/optimized/player-right.webp';
 
 const WIDTH = 1600;
 const HEIGHT = 900;

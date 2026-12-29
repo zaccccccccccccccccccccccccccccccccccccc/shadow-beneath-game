@@ -1,10 +1,10 @@
-import protagonistExpressions from '../assets/character-protagonist-expressions.png';
-import yongqiExpressions from '../assets/character-yongqi-expressions.png';
-import huigeExpressions from '../assets/character-huige-expressions.png';
-import baixiExpressions from '../assets/character-baixi-expressions.png';
-import changshuExpressions from '../assets/character-changshu-expressions.png';
-import weigeExpressions from '../assets/character-weige-expressions.png';
-import chenboExpressions from '../assets/character-chenbo-expressions.png';
+import protagonistExpressions from '../assets/optimized/character-protagonist-expressions.webp';
+import yongqiExpressions from '../assets/optimized/character-yongqi-expressions.webp';
+import huigeExpressions from '../assets/optimized/character-huige-expressions.webp';
+import baixiExpressions from '../assets/optimized/character-baixi-expressions.webp';
+import changshuExpressions from '../assets/optimized/character-changshu-expressions.webp';
+import weigeExpressions from '../assets/optimized/character-weige-expressions.webp';
+import chenboExpressions from '../assets/optimized/character-chenbo-expressions.webp';
 
 export const CHARACTER_DOSSIER = [
   { id: 'protagonist', name: '见习调查员', traditional: '見習調查員', role: '玩家主角 · 记录者', roleTraditional: '玩家主角 · 記錄者', texture: 'portrait-protagonist', image: protagonistExpressions },

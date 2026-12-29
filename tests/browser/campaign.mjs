@@ -6,12 +6,13 @@ import { setupFixture, inspectScene, clickCanvas, clickCanvasText, waitForScene,
 import { freshFixture, resumeFixture } from './fixtures.mjs';
 const { chromium } = await import('../../outputs/browser-deps/node_modules/playwright/index.mjs');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const out = root + '/outputs/campaign-sandbox';
+const out = (process.env.SHADOW_REPORT_ROOT || root + '/outputs') + '/campaign-sandbox';
 await mkdir(out, {recursive:true});
 const report = {startedAt:new Date().toISOString(), steps:[], errors:[]};
-const server = await createServer({root,configFile:false,base:'/',clearScreen:false,cacheDir:root+'/outputs/browser-vite-cache',server:{host:'127.0.0.1',port:0,hmr:false,watch:{ignored:['**/outputs/**']}},optimizeDeps:{entries:['tests/browser/index.html'],include:['phaser']}});
+const server = await createServer({root,configFile:false,base:'/',clearScreen:false,cacheDir:out+'/vite-cache',server:{host:'127.0.0.1',port:0,hmr:false,watch:{ignored:['**/outputs/**']}},optimizeDeps:{entries:['tests/browser/index.html'],include:['phaser']}});
 await server.listen();
-const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+await (await fetch(server.resolvedUrls.local[0]+'tests/browser/index.html',{signal:AbortSignal.timeout(60000)})).text();
+const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-background-networking','--no-proxy-server','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const context = await browser.newContext({viewport:{width:1600,height:1000},locale:'zh-TW'});
 const initialFixture = process.env.CAMPAIGN_RESUME === '1' ? JSON.parse(await readFile(out+'/report.json','utf8')).storage : process.env.CAMPAIGN_START_ACT === '3' ? {...resumeFixture(), 'under-shadow-current-chapter':'3','under-shadow-act-two-v1':JSON.stringify({completed:['ledger','yongqi','tea-house','register'],rewardClaimed:true,lampOil:100})} : freshFixture();
 report.startAct=initialFixture['under-shadow-current-chapter'] || '1';
@@ -142,7 +143,7 @@ async function claimAndNext(chapter) {
   await record('act transition '+chapter);
 }
 try {
-  await page.goto(server.resolvedUrls.local[0]+'tests/browser/index.html',{waitUntil:'commit',timeout:45000});
+  await page.goto(server.resolvedUrls.local[0]+'tests/browser/index.html',{waitUntil:'domcontentloaded',timeout:90000});
   await page.waitForFunction(()=>document.body.dataset.sandbox==='ready',null,{timeout:45000});
   await page.locator('#sandbox-resume').click(); await waitForScene(page,'world'); await settled();
   ({maps,npcs}=await page.evaluate(async()=>{const m=await import('/src/game/world-data.ts');return {maps:m.districtMaps,npcs:m.worldInteractions};}));
@@ -184,6 +185,17 @@ try {
   assert.equal((await inspectScene(page)).chapter,6);
   assert.deepEqual(await state(()=>{const s=window.sandboxGame.scene.keys.world;return ['xiezhi','baize','pixiu','qilin','xuanwu','qinglong'].map(id=>s.ownsSpirit(id));}),[true,true,true,true,true,true]);
   await record('all six rewards survive reload');
+  if(await state(()=>Boolean(window.sandboxGame.scene.keys.world.chapterLayer))){await clickCanvasText(page,'六靈集結 · 開啟終局檔案');await clickCanvasText(page,'回到街區 · 繼續培育六靈');}
+  await tapKey('l');await waitForWorld(page,s=>Boolean(s.notebookLayer));await clickCanvasText(page,'推理板');
+  await page.locator('#evidence-board-overlay').waitFor();
+  for(const chapter of [1,2,3,4,5,6]){
+    const label=`第${['','一','二','三','四','五','六'][chapter]}幕`;
+    await page.getByRole('navigation',{name:'回顧調查檔案'}).getByRole('button',{name:label,exact:true}).click();
+    await page.waitForFunction(c=>document.querySelector('#evidence-board-overlay')?.dataset.chapter===String(c),chapter);
+    assert.equal(await page.locator('[data-card-id][data-locked="true"]').count(),0,'Earlier completed investigations remain usable in their boards');
+  }
+  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+  await record('all prior act evidence boards remain accessible');
   assert.deepEqual(report.errors,[]); report.status='passed';
 } catch(error) {
   report.status='failed';report.failure=String(error.stack||error);process.exitCode=1;console.error(error);

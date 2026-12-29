@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {createServer} from 'vite';
+import {build,preview} from 'vite';
 import {setupFixture,waitForScene,clickCanvasText} from './helpers.mjs';
 import {SAVE} from './fixtures.mjs';
 const {chromium}=await import('../../outputs/browser-deps/node_modules/playwright/index.mjs');
-const root=fileURLToPath(new URL('../../',import.meta.url)),out=root+'/outputs/four-way-animation';await mkdir(out,{recursive:true});
-const server=await createServer({root,configFile:false,cacheDir:out+'/vite-cache',server:{host:'127.0.0.1',port:21827,hmr:false,watch:{ignored:['**/outputs/**']}},optimizeDeps:{entries:['tests/browser/index.html'],include:['phaser']}});await server.listen();
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const root=fileURLToPath(new URL('../../',import.meta.url)),out=(process.env.SHADOW_REPORT_ROOT||root+'/outputs')+'/four-way-animation';await mkdir(out,{recursive:true});
+await build({root,configFile:false,base:'/',logLevel:'warn',build:{target:'esnext',outDir:out+'/site',emptyOutDir:false,rollupOptions:{input:root+'/tests/browser/index.html'}}});
+const server=await preview({root,configFile:false,base:'/',build:{outDir:out+'/site'},preview:{host:'127.0.0.1',port:21827}});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--no-proxy-server','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const ids=['xiezhi','baize','pixiu','qilin','xuanwu','qinglong'],report={startedAt:new Date().toISOString(),cases:[],errors:[]};
 const earned=JSON.parse(await readFile(out+'/../campaign-sandbox/report.json','utf8')).storage;
 try {
@@ -58,4 +59,4 @@ try {
  }
  assert.deepEqual(report.errors,[]);report.status='passed';
 }catch(e){report.status='failed';report.failure=String(e.stack||e);process.exitCode=1;console.error(e);}
-finally{report.finishedAt=new Date().toISOString();await writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser.close();await server.close();}
+finally{report.finishedAt=new Date().toISOString();await writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}

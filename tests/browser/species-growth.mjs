@@ -13,7 +13,7 @@ import {
 // feeding rewards below are earned through real UI. Only checkpoint coordinates are
 // repositioned between pickup cases; no scene methods or production hooks are invoked.
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const output = path.join(root, 'outputs', 'species-growth');
+const output = path.join(process.env.SHADOW_REPORT_ROOT || path.join(root, 'outputs'), 'species-growth');
 const chromePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const selected = (process.env.SPECIES_CASES || 'xiezhi,baize,pixiu,qilin,xuanwu,qinglong').split(',');
 const report = {
@@ -259,7 +259,7 @@ try {
     : new URL('../../outputs/browser-deps/node_modules/playwright/index.mjs', import.meta.url).href;
   const { chromium } = await import(moduleUrl);
   server = await createServer({
-    root, configFile: false, base: '/', clearScreen: false, cacheDir: path.join(output, `vite-cache-${Date.now()}`),
+    root, configFile: false, base: '/', clearScreen: false, cacheDir: path.join(output, 'vite-cache'),
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: { ignored: ['**/outputs/**'] } },
     optimizeDeps: { entries: ['tests/browser/index.html'], include: ['phaser'] },
   });
@@ -270,11 +270,11 @@ try {
   assert.equal(preflight.status, 200, 'own loopback Vite harness responds before Chrome navigation');
   await preflight.text();
   browser = await chromium.launch({ executablePath: chromePath, headless: process.env.HEADED !== '1',
-    args: ['--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    args: ['--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--no-first-run', '--no-proxy-server', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   report.browserVersion = browser.version();
   console.log(`Chrome ${report.browserVersion}; generated-fixture discovery at ${baseUrl}`);
   const discovery = await browser.newPage();
-  await discovery.goto(baseUrl, { waitUntil: 'commit', timeout: 60000 });
+  await discovery.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 90000 });
   model = await discovery.evaluate(async () => {
     const [{ spirits }, { lateActs }, { thirdActSteps }, second, world, geometry, fruits, quiz] = await Promise.all([
       import('/src/game/spirits.ts'), import('/src/game/late-acts.ts'), import('/src/game/act-three.ts'),

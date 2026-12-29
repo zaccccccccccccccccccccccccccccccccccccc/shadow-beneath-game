@@ -4,7 +4,7 @@ import {createServer} from 'vite';
 import {setupFixture,waitForScene} from './helpers.mjs';
 import {resumeFixture,SAVE} from './fixtures.mjs';
 const {chromium}=await import('../../outputs/browser-deps/node_modules/playwright/index.mjs');
-const out='outputs/actor-visibility';await mkdir(out,{recursive:true});
+const out=(process.env.SHADOW_REPORT_ROOT||'outputs')+'/actor-visibility';await mkdir(out,{recursive:true});
 const server=await createServer({configFile:false,cacheDir:out+'/cache',server:{host:'127.0.0.1',port:21941,hmr:false,watch:{ignored:['**/outputs/**']}},optimizeDeps:{entries:['tests/browser/index.html'],include:['phaser']}});await server.listen();
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const report={cases:[],errors:[]};

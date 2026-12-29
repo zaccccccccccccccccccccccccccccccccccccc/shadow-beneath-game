@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import growing from '../assets/spirit-xiezhi-growing-walk.png';
-import guardian from '../assets/spirit-xiezhi-guardian-walk.png';
+import growing from '../assets/optimized/spirit-xiezhi-growing-walk.webp';
+import guardian from '../assets/optimized/spirit-xiezhi-guardian-walk.webp';
 import { getCompanionGrowthStage } from './companion';
 
 export function loadCompanionForms(scene: Phaser.Scene): void {

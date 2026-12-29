@@ -1,0 +1,622 @@
+[
+  {
+    "name": "macau-courtyard-act-one",
+    "before": 3053385,
+    "after": 502286,
+    "width": 1672,
+    "height": 941,
+    "alphaMismatch": 0,
+    "mae": 3.876992561105207,
+    "sha256": "0b687bfec49fb2701ecb0967b21779b2fa468fdc41904fc91d398e1bcccac2dc"
+  },
+  {
+    "name": "player-lantern",
+    "before": 769951,
+    "after": 131366,
+    "width": 1199,
+    "height": 1312,
+    "alphaMismatch": 0,
+    "mae": 2.5640147360901175,
+    "sha256": "3d0cecebea08e0889960093efd8caaee330f292860a203f1314956c4f486563c"
+  },
+  {
+    "name": "player-left",
+    "before": 834167,
+    "after": 150074,
+    "width": 1199,
+    "height": 1312,
+    "alphaMismatch": 0,
+    "mae": 3.0061090289217662,
+    "sha256": "79da917299078048824a971cbaf4014294afe10fb1cfe31b686f6a576b64eafc"
+  },
+  {
+    "name": "player-right",
+    "before": 858252,
+    "after": 159352,
+    "width": 1199,
+    "height": 1312,
+    "alphaMismatch": 0,
+    "mae": 3.0066220890113753,
+    "sha256": "fa1796beb75a228a762279c9d6b19362ec86ede133c59f788ef6761380d1117f"
+  },
+  {
+    "name": "district-campus",
+    "before": 3975870,
+    "after": 701974,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 4.782710605197483,
+    "sha256": "0c65ecd0240380fa3a726aec7cb4b236ef06c95712cb4be7fa244b913d39f41f"
+  },
+  {
+    "name": "district-hq",
+    "before": 3784242,
+    "after": 668860,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 4.341058095296224,
+    "sha256": "9f24c0b81e10eb181bc75681c56d0e45b7d751f97138d0d5a6ef920b44bf52a6"
+  },
+  {
+    "name": "district-old-town",
+    "before": 3619546,
+    "after": 643818,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 4.514218012491862,
+    "sha256": "f7a6de580ff3a44f1bab7a82d2a27c99ebed75067767115faee83b601f243a39"
+  },
+  {
+    "name": "district-harbor",
+    "before": 3437462,
+    "after": 588112,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 4.033662796020508,
+    "sha256": "498b9c2dd56989709412f6212b1f47cae5f1cc3c998ef911adcf16c784f9165b"
+  },
+  {
+    "name": "district-hill",
+    "before": 3944437,
+    "after": 730796,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 4.948352389865452,
+    "sha256": "23b11c7d0b33882ed664bb7d6826f24fcb8ed0dbf6aedcd06aa8efb8d27485d0"
+  },
+  {
+    "name": "investigation-npc-atlas",
+    "before": 1095635,
+    "after": 266304,
+    "width": 1774,
+    "height": 887,
+    "alphaMismatch": 0,
+    "mae": 3.0149882623074418,
+    "sha256": "9b10c47f0d0f8e13d2c1085664ef86cbefda5b9f815a30e65caf1207010e8ed4"
+  },
+  {
+    "name": "player-action-sheet",
+    "before": 1336409,
+    "after": 386122,
+    "width": 1254,
+    "height": 1254,
+    "alphaMismatch": 0,
+    "mae": 3.7408366798812405,
+    "sha256": "55d5af4eaf479589a2ce576d69e58f28295f0a26e8a83b17fd80fb3347a01f30"
+  },
+  {
+    "name": "player-side-walk-v2",
+    "before": 1080144,
+    "after": 258160,
+    "width": 1254,
+    "height": 1254,
+    "alphaMismatch": 0,
+    "mae": 2.8160167875016175,
+    "sha256": "2c1f4dca04aa8456ad3c5df24138686ac90586c302b8a85750769c534be6cc4f"
+  },
+  {
+    "name": "character-yongqi-expressions",
+    "before": 1466164,
+    "after": 250648,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.684263388184064,
+    "sha256": "eeda89115c1dc3260b7c7bca12a62f98786307f4cd51a0eae1df8844c16aa71c"
+  },
+  {
+    "name": "character-huige-expressions",
+    "before": 2190173,
+    "after": 361400,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.222367535579046,
+    "sha256": "7465cf46cdd453e1f1f7e3fdd0350355ba7239203b85b038e53fa991082f0325"
+  },
+  {
+    "name": "spirit-baize-evolution",
+    "before": 2000107,
+    "after": 474446,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.532029089883758,
+    "sha256": "a49c905973a05c7b39bea91d0eb57c26a4ddb5e0100191956314a6d8cc5273b8"
+  },
+  {
+    "name": "spirit-xiezhi-evolution",
+    "before": 1656034,
+    "after": 367826,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.7015226829755314,
+    "sha256": "abe6cad9a37a89e752a6fe95592a4881f746d38d98c25c1ee142d7892ddeaf0c"
+  },
+  {
+    "name": "spirit-pixiu-evolution",
+    "before": 2009419,
+    "after": 436786,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.5575910588104827,
+    "sha256": "c9764367808e8d430c836d6847d2ded14d40f767b348c45e02533bc9011d35f8"
+  },
+  {
+    "name": "spirit-qilin-evolution",
+    "before": 2620506,
+    "after": 585814,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.5399798246205636,
+    "sha256": "02c950690ffc6d1dd8832fdf806b53066e3aecc7fe57e1ac6e270abc5a1a654b"
+  },
+  {
+    "name": "spirit-xuanwu-evolution",
+    "before": 2560700,
+    "after": 561288,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.815872445640119,
+    "sha256": "8659860bf2eb638a912ce87a08f8e2b8e9d7f51c23b3dab0d9c10d88fdcaae53"
+  },
+  {
+    "name": "spirit-qinglong-evolution",
+    "before": 2553971,
+    "after": 674518,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.642395980338017,
+    "sha256": "1e3de29d27cda5fbea9bddb931e08f0baa56812749d07d0990d04f077451d01a"
+  },
+  {
+    "name": "fruit-clarity",
+    "before": 1361552,
+    "after": 216244,
+    "width": 1312,
+    "height": 1199,
+    "alphaMismatch": 0,
+    "mae": 3.1167631176930937,
+    "sha256": "2d3f5efe2f34823429b7f68fba7ea33e2ad9041faa729b1aebdedd1a9f6fdaed"
+  },
+  {
+    "name": "xiezhi-sprite-sheet",
+    "before": 1971158,
+    "after": 544486,
+    "width": 1254,
+    "height": 1254,
+    "alphaMismatch": 0,
+    "mae": 3.44680778825329,
+    "sha256": "0bd0eacbed48ca5cc40d792f072be14bde54dfe9c48f6c285e014c1d7a60c450"
+  },
+  {
+    "name": "fruit-testimony",
+    "before": 1339655,
+    "after": 214796,
+    "width": 1312,
+    "height": 1199,
+    "alphaMismatch": 0,
+    "mae": 2.701145578581542,
+    "sha256": "ed9a51007239c1d80c3a0b0316fc76e8990a02682c4b235b2c2a76d5a9a87631"
+  },
+  {
+    "name": "fruit-boundary",
+    "before": 1217500,
+    "after": 181870,
+    "width": 1312,
+    "height": 1199,
+    "alphaMismatch": 0,
+    "mae": 3.233759676552151,
+    "sha256": "aed3322e4cea0bbf64409f491c3f43155d9e7bd80a2dbe7f8f26085b24bb8af7"
+  },
+  {
+    "name": "fruit-calm",
+    "before": 1859147,
+    "after": 194190,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 2.6097480728454086,
+    "sha256": "c715dc627db3e8bcb4a4e8df8af9627fb6580c7b86f3e6492044933df966c783"
+  },
+  {
+    "name": "fruit-record",
+    "before": 2275091,
+    "after": 246994,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 3.128871841310275,
+    "sha256": "7fb2e0fdfc1e3b27f4b50375e2f376d9660ed375955fb882ab92f9c3db2e55a8"
+  },
+  {
+    "name": "fruit-daylight",
+    "before": 2154008,
+    "after": 229470,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 3.83236779093124,
+    "sha256": "5114ef486d6284506785b079921864182eed3112eade1cd8a314caed03d334c6"
+  },
+  {
+    "name": "rong-jie-world",
+    "before": 1714457,
+    "after": 143514,
+    "width": 1024,
+    "height": 1536,
+    "alphaMismatch": 0,
+    "mae": 2.8739600517978463,
+    "sha256": "5c4860df72110d7ccb7c4dbc4fa606666ac564769ebba3f446352e696237e649"
+  },
+  {
+    "name": "macau-investigation-world",
+    "before": 4171636,
+    "after": 773816,
+    "width": 1536,
+    "height": 1024,
+    "alphaMismatch": 0,
+    "mae": 5.260033713446723,
+    "sha256": "245c16e65e881643ee0f42362176c82cd32ae241bf3ba65176c1e14869ea545a"
+  },
+  {
+    "name": "character-protagonist-expressions",
+    "before": 1795263,
+    "after": 290002,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.1832226024514627,
+    "sha256": "24173bef70b5f1a70a0d0284194a6094c5ae07e1c339de9edb200ce7c75bb7ae"
+  },
+  {
+    "name": "character-baixi-expressions",
+    "before": 1640805,
+    "after": 233504,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.4231235831799993,
+    "sha256": "36cff92bffeac364a068e1d39b0baeacec73eb3c01a9c3c50399a7b663a01020"
+  },
+  {
+    "name": "character-changshu-expressions",
+    "before": 1980273,
+    "after": 292154,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.086165542501805,
+    "sha256": "6958dd7ded30d753bcd66e083313df4b234ecf18e28a0dde3e9a4e12e89a2d18"
+  },
+  {
+    "name": "character-weige-expressions",
+    "before": 1803202,
+    "after": 272116,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.912545370010009,
+    "sha256": "c00a3f4323f4c70a3a38acda603cc320fdbda886d56984c869c8b1048ee3ffb2"
+  },
+  {
+    "name": "character-chenbo-expressions",
+    "before": 1904365,
+    "after": 287046,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.077841077346764,
+    "sha256": "b523257b23a2de768aaa87fa2a7747bee4f2ffbe9f1e13f19f1d968db32b8c97"
+  },
+  {
+    "name": "spirit-xiezhi-growing-walk",
+    "before": 1414172,
+    "after": 336856,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.711137990832188,
+    "sha256": "dee470a03a47f69adf581d1e92de8b0532224511f0f49cf9933e1902bcd13c63"
+  },
+  {
+    "name": "spirit-xiezhi-guardian-walk",
+    "before": 1499032,
+    "after": 349324,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.990824771940954,
+    "sha256": "8763674d65c1567ccc961a59fbf86c87622419600b543fec0eba0886a7b321de"
+  },
+  {
+    "name": "tutorial-courtyard",
+    "before": 3353876,
+    "after": 569662,
+    "width": 1672,
+    "height": 941,
+    "alphaMismatch": 0,
+    "mae": 4.519209517853178,
+    "sha256": "f0ad4f2e155cee59075e3be152840acc012372e3748300f62e7cd85c8bf0506b"
+  },
+  {
+    "name": "rong-jie-expressions",
+    "before": 1749373,
+    "after": 281736,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.850360105903506,
+    "sha256": "1116ad7c97a2dbc36e3d7687d33683d197efaf7cf535f1dce07549967d71d27a"
+  },
+  {
+    "name": "spirit-xiezhi-vertical-v2",
+    "before": 2060217,
+    "after": 490096,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 3.006708784451006,
+    "sha256": "5a1e3c25a7c04bc50e5dfb37a0da943a8fda0b576fe798cf363cab63fa25c6cc"
+  },
+  {
+    "name": "spirit-baize-vertical-v2",
+    "before": 2378799,
+    "after": 513848,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 3.167139524869964,
+    "sha256": "1e50120c14fd286f1037bb296dfb142376a3a81b18ee66861d72de6e79360185"
+  },
+  {
+    "name": "spirit-pixiu-vertical-v2",
+    "before": 2377116,
+    "after": 561754,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 3.0700824530005777,
+    "sha256": "9288e413861232502b85da0c19f22b8e1b2fa50deaeeade21ac20c04da00e722"
+  },
+  {
+    "name": "spirit-qilin-vertical-v2",
+    "before": 2185373,
+    "after": 700698,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 3.468530616948653,
+    "sha256": "083b4490626cd6457f5d83c9edc1091fb74564fa3210376c36075d77e451537c"
+  },
+  {
+    "name": "spirit-xuanwu-vertical-v2",
+    "before": 1853179,
+    "after": 440006,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 3.899265653392316,
+    "sha256": "00757e1df6399f91f74909eeda20c0e5fcc122544cd3307f55ab371efa19980d"
+  },
+  {
+    "name": "spirit-qinglong-vertical-v2",
+    "before": 1937822,
+    "after": 553434,
+    "width": 887,
+    "height": 1774,
+    "alphaMismatch": 0,
+    "mae": 4.464828769003206,
+    "sha256": "c7254a15771ff29aac6a97b5cd82ef3c37f46811b4a0585c53739ff6eeed0cc1"
+  },
+  {
+    "name": "spirit-xiezhi-young-walk-v2",
+    "before": 1213668,
+    "after": 257680,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.7649435801830755,
+    "sha256": "c91b81b86c22afa4a497abf1a0ed23447891e57551248a9d52ea299c1aa34b75"
+  },
+  {
+    "name": "spirit-baize-young-walk-v3",
+    "before": 1230320,
+    "after": 240794,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.6005396786272352,
+    "sha256": "99a065896094518958859816320b487b32dc02f11cf7a003f1c8d5ae4529c7b9"
+  },
+  {
+    "name": "spirit-baize-growing-walk",
+    "before": 1611666,
+    "after": 338026,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.6939220953660175,
+    "sha256": "2a723aa372c65c2ce55ae2acf66fb3aa892f5a5c3fb2365f6732dbd47046e9c4"
+  },
+  {
+    "name": "spirit-baize-guardian-walk",
+    "before": 1929179,
+    "after": 442628,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.980794676105562,
+    "sha256": "50bfd9b4783faf7e8de72a85878c09e512aa3642ca0d320d21d774e7298c1a93"
+  },
+  {
+    "name": "spirit-pixiu-young-walk",
+    "before": 1438929,
+    "after": 312306,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.626635329353772,
+    "sha256": "001d3832f97d2defb28e022622b03c9a3749f3e47d1b98103b75459fc9668445"
+  },
+  {
+    "name": "spirit-pixiu-growing-walk",
+    "before": 1518701,
+    "after": 307600,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.950253614884055,
+    "sha256": "62c9c1f7e330be8ae7545441a5219866429dc8809d3a69b86269f2cd1a6485c0"
+  },
+  {
+    "name": "spirit-pixiu-guardian-walk",
+    "before": 1590359,
+    "after": 348794,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.922276076203487,
+    "sha256": "e758a89623864755a37c1eba21d896d1e0990a75a182ac7b42dc1999e1f937d2"
+  },
+  {
+    "name": "spirit-qilin-young-walk",
+    "before": 1273108,
+    "after": 316014,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.0839433894031063,
+    "sha256": "8d8521800f0e2b517b32203d23a81512d7cd2452cfd725423bdfea6b15f69241"
+  },
+  {
+    "name": "spirit-qilin-growing-walk",
+    "before": 1620204,
+    "after": 414056,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.101397585373718,
+    "sha256": "a2914b58c7ab4b70b94c0c5170a89c34f2fe21109fdd6b55be17f189e0c3df16"
+  },
+  {
+    "name": "spirit-qilin-guardian-walk",
+    "before": 1575136,
+    "after": 419972,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.301361405883274,
+    "sha256": "6b5b9162c1e5978bd435cc9b39e58756d7c59b06afa7d0b2ddc063cd2eb0f20e"
+  },
+  {
+    "name": "spirit-qinglong-young-walk",
+    "before": 1351400,
+    "after": 339742,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.2357858382529594,
+    "sha256": "3deceee252005844c67a8ece874ed815db0a84029c23ded25e31788aedc6d460"
+  },
+  {
+    "name": "spirit-qinglong-growing-walk",
+    "before": 1666775,
+    "after": 474720,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.1741563308147325,
+    "sha256": "34a8c427fcfa494326bfa8f1ed1178f8d095e90162506504120ac98574dcbd3f"
+  },
+  {
+    "name": "spirit-qinglong-guardian-walk",
+    "before": 2019656,
+    "after": 548634,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.2146602407375733,
+    "sha256": "468851a55740f5eced67c05672f40ceb7e2054d2fd7b09091c8a99a75176c648"
+  },
+  {
+    "name": "spirit-xuanwu-young-walk",
+    "before": 1007883,
+    "after": 208228,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 2.8704149049946523,
+    "sha256": "479a47da7e27eec1ceabdca9d5c605aef35c224b043b2b6bfa8dab5a4a0eed34"
+  },
+  {
+    "name": "spirit-xuanwu-growing-walk",
+    "before": 1455208,
+    "after": 301318,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.1403531102210755,
+    "sha256": "333538e89ecfddff27adf57812d5b32bb578738fedb0887bf68d489b5d65eb9f"
+  },
+  {
+    "name": "spirit-xuanwu-guardian-walk",
+    "before": 1675594,
+    "after": 363644,
+    "width": 2172,
+    "height": 724,
+    "alphaMismatch": 0,
+    "mae": 3.3630015584686883,
+    "sha256": "c08443f601f4954f776901388a9d079c40c45a4673829fb53bbb71702f65a092"
+  },
+  {
+    "name": "player-vertical-walk-v2",
+    "before": 981983,
+    "after": 224756,
+    "width": 1266,
+    "height": 1242,
+    "alphaMismatch": 0,
+    "mae": 3.393825742913494,
+    "sha256": "d5a5ca5e2bb7c8f7a32c90ddae983cc72966e980ab573d3e6a453abe0dc6a7ce"
+  },
+  {
+    "name": "xiezhi-guardian",
+    "before": 925394,
+    "after": 188534,
+    "width": 1254,
+    "height": 1254,
+    "alphaMismatch": 0,
+    "mae": 2.4644639827109662,
+    "sha256": "7e1952c84e624869bfe1e84b61d1104801a578370dbfbeae5c74b32c20fc78a9"
+  }
+]

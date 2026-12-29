@@ -14,7 +14,7 @@
   align-items: center;
   border: 0;
   border-radius: 0;
-  background: linear-gradient(90deg, #07181ce8 0%, #0b222ba8 45%, #071820ed 100%), linear-gradient(0deg, #07181ce8, transparent 60%), url('./assets/district-old-town.png') center / cover no-repeat;
+  background: linear-gradient(90deg, #07181ce8 0%, #0b222ba8 45%, #071820ed 100%), linear-gradient(0deg, #07181ce8, transparent 60%), url('./assets/optimized/district-old-town.webp') center / cover no-repeat;
   box-shadow: none;
   isolation: isolate;
   color-scheme: dark;

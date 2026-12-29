@@ -16,6 +16,7 @@ export const GAME_SAVE_KEYS = [
   'under-shadow-species-fruits-v1',
   'under-shadow-fruit-layout-seed-v1',
   'under-shadow-quiz-retry-at-v1',
+  'under-shadow-evidence-board-v1',
 ] as const;
 
 export function hasGameSave(storage: GameStorage): boolean {

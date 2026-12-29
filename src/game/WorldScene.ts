@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { spokenDialogue } from './dialogue-copy';
 import { createDialogueVoiceControls } from './dialogue-voice';
+import { openEvidenceBoard } from './evidence-board-ui';
 import { trackSceneLoading, sceneAssetsFailed } from './scene-loading';
-import playerVerticalArt from '../assets/player-vertical-walk-v2.png';
+import playerVerticalArt from '../assets/optimized/player-vertical-walk-v2.webp';
 import { playerVerticalMetrics, getPlayerVerticalRuntimeModel } from './player-vertical-metrics';
 import { stepFollower, type FollowerMotion } from './follower-motion';
 import { loadSpiritDirections, prepareSpiritDirections, applySpiritDirection } from './spirit-art';
@@ -15,32 +16,32 @@ import { createWorldFruitLayout, fruitDescriptions, QUIZ_COOLDOWN_MS, cooldownSe
 import { getSpirit, spirits, type SpiritId } from './spirits';
 import { thirdActSteps, completeThirdActStep, thirdActComplete, restoreThirdActProgress } from './act-three';
 import { getChapterFruitSpots, spiritQuestions, spiritNames, fruitNames, type AvailableSpirit } from './chapter-fruits';
-import clarityFruit from '../assets/fruit-clarity.png';
-import testimonyFruit from '../assets/fruit-testimony.png';
-import boundaryFruit from '../assets/fruit-boundary.png';
-import baizeGrowing from '../assets/spirit-baize-growing-walk.png';
-import baizeGuardian from '../assets/spirit-baize-guardian-walk.png';
-import pixiuWalk from '../assets/spirit-pixiu-young-walk.png';
-import pixiuGrowing from '../assets/spirit-pixiu-growing-walk.png';
-import pixiuGuardian from '../assets/spirit-pixiu-guardian-walk.png';
-import qilinYoung from '../assets/spirit-qilin-young-walk.png';
-import qilinGrowing from '../assets/spirit-qilin-growing-walk.png';
-import qilinGuardian from '../assets/spirit-qilin-guardian-walk.png';
-import xuanwuYoung from '../assets/spirit-xuanwu-young-walk.png';
-import xuanwuGrowing from '../assets/spirit-xuanwu-growing-walk.png';
-import xuanwuGuardian from '../assets/spirit-xuanwu-guardian-walk.png';
-import qinglongYoung from '../assets/spirit-qinglong-young-walk.png';
-import qinglongGrowing from '../assets/spirit-qinglong-growing-walk.png';
-import qinglongGuardian from '../assets/spirit-qinglong-guardian-walk.png';
-import calmFruit from '../assets/fruit-calm.png';
-import recordFruit from '../assets/fruit-record.png';
-import daylightFruit from '../assets/fruit-daylight.png';
+import clarityFruit from '../assets/optimized/fruit-clarity.webp';
+import testimonyFruit from '../assets/optimized/fruit-testimony.webp';
+import boundaryFruit from '../assets/optimized/fruit-boundary.webp';
+import baizeGrowing from '../assets/optimized/spirit-baize-growing-walk.webp';
+import baizeGuardian from '../assets/optimized/spirit-baize-guardian-walk.webp';
+import pixiuWalk from '../assets/optimized/spirit-pixiu-young-walk.webp';
+import pixiuGrowing from '../assets/optimized/spirit-pixiu-growing-walk.webp';
+import pixiuGuardian from '../assets/optimized/spirit-pixiu-guardian-walk.webp';
+import qilinYoung from '../assets/optimized/spirit-qilin-young-walk.webp';
+import qilinGrowing from '../assets/optimized/spirit-qilin-growing-walk.webp';
+import qilinGuardian from '../assets/optimized/spirit-qilin-guardian-walk.webp';
+import xuanwuYoung from '../assets/optimized/spirit-xuanwu-young-walk.webp';
+import xuanwuGrowing from '../assets/optimized/spirit-xuanwu-growing-walk.webp';
+import xuanwuGuardian from '../assets/optimized/spirit-xuanwu-guardian-walk.webp';
+import qinglongYoung from '../assets/optimized/spirit-qinglong-young-walk.webp';
+import qinglongGrowing from '../assets/optimized/spirit-qinglong-growing-walk.webp';
+import qinglongGuardian from '../assets/optimized/spirit-qinglong-guardian-walk.webp';
+import calmFruit from '../assets/optimized/fruit-calm.webp';
+import recordFruit from '../assets/optimized/fruit-record.webp';
+import daylightFruit from '../assets/optimized/fruit-daylight.webp';
 import { getLocale, localizedText, t, type CopyKey } from './localization';
 import { canFastTravelTo, isChapterComplete } from './progression';
 import { getPlayerName } from './profile';
 import { createActTwoState, completeActTwoStep, getActTwoNextStep, isActTwoComplete, type ActTwoStep } from './act-two';
-import baizeRewardArt from '../assets/spirit-baize-evolution.png';
-import baizeWalk from '../assets/spirit-baize-young-walk-v3.png';
+import baizeRewardArt from '../assets/optimized/spirit-baize-evolution.webp';
+import baizeWalk from '../assets/optimized/spirit-baize-young-walk-v3.webp';
 import { getSideWalkSprite, getVerticalWalkRow } from './player-animation';
 import { wrapCjkText } from './text-layout';
 import { hitsButton, toGamePoint } from './ui-hit-test';
@@ -62,19 +63,19 @@ import {
   type WorldInteraction,
   type WorldPortal,
 } from './world-data';
-import mapOverview from '../assets/macau-investigation-world.png';
-import hqBackground from '../assets/district-hq.png';
-import oldTownBackground from '../assets/district-old-town.png';
-import campusBackground from '../assets/district-campus.png';
-import harborBackground from '../assets/district-harbor.png';
-import hillBackground from '../assets/district-hill.png';
-import npcAtlas from '../assets/investigation-npc-atlas.png';
-import playerWalkCycle from '../assets/player-action-sheet.png';
-import playerSideApproved from '../assets/player-side-walk-v2.png';
-import xiezhiGuardian from '../assets/xiezhi-guardian.png';
-import rongJieWorld from '../assets/rong-jie-world.png';
-import rongJieExpressions from '../assets/rong-jie-expressions.png';
-import protagonistExpressions from '../assets/character-protagonist-expressions.png';
+import mapOverview from '../assets/optimized/macau-investigation-world.webp';
+import hqBackground from '../assets/optimized/district-hq.webp';
+import oldTownBackground from '../assets/optimized/district-old-town.webp';
+import campusBackground from '../assets/optimized/district-campus.webp';
+import harborBackground from '../assets/optimized/district-harbor.webp';
+import hillBackground from '../assets/optimized/district-hill.webp';
+import npcAtlas from '../assets/optimized/investigation-npc-atlas.webp';
+import playerWalkCycle from '../assets/optimized/player-action-sheet.webp';
+import playerSideApproved from '../assets/optimized/player-side-walk-v2.webp';
+import xiezhiGuardian from '../assets/optimized/xiezhi-guardian.webp';
+import rongJieWorld from '../assets/optimized/rong-jie-world.webp';
+import rongJieExpressions from '../assets/optimized/rong-jie-expressions.webp';
+import protagonistExpressions from '../assets/optimized/character-protagonist-expressions.webp';
 
 const WIDTH = 1600;
 const HEIGHT = 900;
@@ -100,6 +101,7 @@ interface Objective { key: CopyKey; complete: boolean; target?: string; title?: 
 
 export class WorldScene extends Phaser.Scene {
   private dialogueVoice?: ReturnType<typeof createDialogueVoiceControls>;
+  private evidenceBoard?: ReturnType<typeof openEvidenceBoard>;
   private chapter: 1 | 2 | 3 | 4 | 5 | 6 = 1;
   private lateProgress: Record<LateActNumber, LateProgress> = { 4: emptyLateProgress(), 5: emptyLateProgress(), 6: emptyLateProgress() };
   private lateFollowers = new Map<SpiritId, Phaser.GameObjects.Sprite>();
@@ -274,7 +276,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private syncGameUi(): void {
-    const mode = this.dialogueLayer || this.companionLayer ? 'dialogue' : this.helpLayer ? 'help' : this.mapLayerUi ? 'map' : this.notebookLayer ? 'notebook' : this.chapterLayer ? 'achievement' : 'world';
+    const mode = this.evidenceBoard ? 'evidence' : this.dialogueLayer || this.companionLayer ? 'dialogue' : this.helpLayer ? 'help' : this.mapLayerUi ? 'map' : this.notebookLayer ? 'notebook' : this.chapterLayer ? 'achievement' : 'world';
     if (mode === this.currentGameUi) return;
     this.currentGameUi = mode;
     document.body.dataset.gameUi = mode;
@@ -743,6 +745,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private createDialogueControls(): void {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.evidenceBoard?.destroy();
+      this.evidenceBoard = undefined;
+    });
     this.dialogueVoice = createDialogueVoiceControls();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dialogueVoice?.destroy());
     this.input.keyboard?.on('keydown-P', () => this.companionLayer ? this.closeCompanionPanel() : this.openCompanionRoster());
@@ -1144,13 +1150,12 @@ export class WorldScene extends Phaser.Scene {
     layer.add(this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.48).setInteractive());
     layer.add(this.add.rectangle(WIDTH / 2, touch ? 655 : 735, 1440, touch ? 460 : 300, 0x102631, 0.98).setStrokeStyle(3, 0xdcb96b));
     layer.add(this.add.rectangle(250, touch ? 825 : 856, 212, 26, 0x071019, 0.4));
-    const portrait = this.responseMode
-      ? this.add.image(250, touch ? 820 : 850, 'protagonist-expressions', { neutral: 0, warm: 2, concerned: 1 }[this.dialogueEmotion]).setDisplaySize(286, 286).setOrigin(0.5, 1)
-      : item.id === 'mentor'
+    // responseMode means the NPC has answered a choice, not that the player speaks.
+    const portrait = item.id === 'mentor'
         ? this.add.image(250, touch ? 820 : 850, 'rong-jie-expressions', { neutral: 0, warm: 1, concerned: 2 }[this.dialogueEmotion]).setDisplaySize(286, 286).setOrigin(0.5, 1)
         : this.add.image(250, touch ? 820 : 850, 'npc-atlas', `bust-${item.atlasCell}`).setDisplaySize(286, 294).setOrigin(0.5, 1);
-    if (this.dialogueEmotion === 'concerned' && item.id !== 'mentor' && !this.responseMode) portrait.setTint(0xd3e1e3);
-    if (this.dialogueEmotion === 'warm' && item.id !== 'mentor' && !this.responseMode) portrait.setTint(0xffebcc);
+    if (this.dialogueEmotion === 'concerned' && item.id !== 'mentor') portrait.setTint(0xd3e1e3);
+    if (this.dialogueEmotion === 'warm' && item.id !== 'mentor') portrait.setTint(0xffebcc);
     layer.add(portrait);
     this.tweens.add({ targets: portrait, alpha: { from: 0.25, to: 1 }, duration: 230 });
     layer.add(localizedText(this, 420, touch ? 500 : 616, t(item.name), { fontSize: touch ? '32px' : '22px', color: '#e7c36d', fontStyle: 'bold' }));
@@ -1346,7 +1351,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private toggleNotebook(): void {
-    if (this.notebookLayer) { this.notebookLayer.destroy(true); this.notebookLayer = null; return; }
+    if (this.notebookLayer) { this.closeNotebook(); return; }
     if (this.dialogueLayer || this.mapLayerUi) return;
     this.tutorial.notebook = true;
     this.updateObjectives(true);
@@ -1377,10 +1382,12 @@ export class WorldScene extends Phaser.Scene {
     layer.add(localizedText(this, 800, 590, `${records.length ? this.notebookPage + 1 : 0} / ${records.length} · 每項線索獨立保存`, { fontSize: '18px', color: '#38525b' }).setOrigin(.5));
     if (this.notebookPage > 0) this.addButton(layer, 600, 645, 230, '上一項', () => this.turnNotebook(-1), true);
     if (this.notebookPage < records.length - 1) this.addButton(layer, 1000, 645, 230, '下一項', () => this.turnNotebook(1), true);
+    this.addButton(layer, 800, 645, 160, '推理板', () => this.showEvidenceBoard(), true);
     this.addButton(layer, WIDTH / 2, 740, 270, t('notebookClose'), () => this.closeNotebook(), true);
   }
 
   private handleNotebookPointer(x: number, y: number): void {
+    if (hitsButton(x, y, 800, 645, 160, this.touchLayout ? 88 : 54)) { this.showEvidenceBoard(); return; }
     if (hitsButton(x, y, WIDTH / 2, 740, 270, this.touchLayout ? 88 : 54)) this.closeNotebook();
     else if (hitsButton(x, y, 600, 645, 230, this.touchLayout ? 88 : 54)) this.turnNotebook(-1);
     else if (hitsButton(x, y, 1000, 645, 230, this.touchLayout ? 88 : 54)) this.turnNotebook(1);
@@ -1388,7 +1395,35 @@ export class WorldScene extends Phaser.Scene {
 
   private turnNotebook(delta: number): void { this.notebookPage += delta; this.renderNotebook(); }
 
+  private showEvidenceBoard(chapter: number = this.chapter): void {
+    if (this.evidenceBoard) return;
+    if (!Number.isInteger(chapter) || chapter < 1 || chapter > this.chapter) return;
+    this.input.keyboard?.resetKeys();
+    this.queuedKeys.clear();
+    const acquired = chapter === 1 ? [...this.clues]
+      : chapter === 2 ? [...this.secondAct.completed]
+      : chapter === 3 ? [...this.thirdSteps]
+      : [...this.lateProgress[chapter as LateActNumber].completed];
+    this.evidenceBoard = openEvidenceBoard({ chapter, acquired,
+      availableChapters: Array.from({ length: this.chapter }, (_, index) => index + 1),
+      onSelectChapter: selected => {
+        this.evidenceBoard?.destroy();
+        this.evidenceBoard = undefined;
+        this.showEvidenceBoard(selected);
+      },
+      onClose: () => {
+        this.evidenceBoard = undefined;
+        this.input.keyboard?.resetKeys();
+        this.queuedKeys.clear();
+        this.syncGameUi();
+      },
+    });
+    this.syncGameUi();
+  }
+
   private closeNotebook(): void {
+    this.evidenceBoard?.destroy();
+    this.evidenceBoard = undefined;
     this.notebookLayer?.destroy(true);
     this.notebookLayer = null;
   }
@@ -2104,7 +2139,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.companionLayer) this.closeCompanionPanel();
     else if (this.dialogueLayer) this.advanceDialogue();
     else if (this.mapLayerUi) { this.mapLayerUi.destroy(true); this.mapLayerUi = null; }
-    else if (this.notebookLayer) { this.notebookLayer.destroy(true); this.notebookLayer = null; }
+    else if (this.notebookLayer) this.closeNotebook();
     else if (this.helpLayer) { this.helpLayer.destroy(true); this.helpLayer = null; }
     else if (this.chapterLayer) this.closeChapterAchievement();
   }

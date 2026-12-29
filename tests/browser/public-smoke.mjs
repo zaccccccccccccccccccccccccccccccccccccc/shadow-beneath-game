@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const {chromium} = await import('../../outputs/browser-deps/node_modules/playwright/index.mjs');
-const out = fileURLToPath(new URL('../../outputs/public-six-act-smoke/',import.meta.url));
+const out = process.env.SHADOW_REPORT_ROOT ? process.env.SHADOW_REPORT_ROOT+'/public-six-act-smoke' : fileURLToPath(new URL('../../outputs/public-six-act-smoke/',import.meta.url));
 await mkdir(out,{recursive:true});
 const url = process.env.GAME_PREVIEW_URL || 'https://zaccccccccccccccccccccccccccccccccccccc.github.io/shadow-beneath-game/';
 const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -41,10 +41,21 @@ try {
   for(const [key,mode] of [['m','map'],['l','notebook'],['p','dialogue'],['h','help']]){
     await page.keyboard.press(key,{delay:80});
     await page.waitForFunction(mode=>document.body.dataset.gameUi===mode,mode);
+    if(mode==='notebook'){
+      const bounds=await page.locator('#app canvas').boundingBox();
+      await page.mouse.click(bounds.x+bounds.width*.5,bounds.y+bounds.height*645/900);
+      await page.locator('#evidence-board-overlay').waitFor();
+      await page.waitForFunction(()=>document.body.dataset.gameUi==='evidence');
+      assert.equal(await page.locator('[data-card-id][data-locked="true"]').count(),6);
+      await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#evidence-board-overlay')).opacity)>.99);
+      await page.screenshot({path:out+'/fresh-evidence-board.png'});
+      await page.getByRole('button',{name:'關閉推理板',exact:true}).click();
+      await page.waitForFunction(()=>document.body.dataset.gameUi==='notebook');
+    }
     await page.keyboard.press('Escape',{delay:80});
     await page.waitForFunction(()=>document.body.dataset.gameUi==='world');
   }
   await page.screenshot({path:out+'/fresh-world.png'});
-  assert.deepEqual(errors,[]);report.status='passed';console.log('PASS published six-act homepage, intro skip, fresh no-pet tutorial, M/L/P/H open and close');
+  assert.deepEqual(errors,[]);report.status='passed';console.log('PASS published six-act homepage, intro skip, fresh no-pet tutorial, evidence board and M/L/P/H open and close');
 }catch(error){report.status='failed';report.failure=String(error.stack||error);process.exitCode=1;console.error(error);await page.screenshot({path:out+'/failure.png'}).catch(()=>{});}
 finally {report.finishedAt=new Date().toISOString();await writeFile(out+'/report.json',JSON.stringify(report,null,2));await browser.close();}

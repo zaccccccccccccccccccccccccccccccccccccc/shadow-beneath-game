@@ -13,10 +13,10 @@ import { actOneLevel, constrainToWalkable } from './level-data';
 import { isClueRevealed } from './discovery';
 import { getPlayerName } from './profile';
 import { localizedEvent, localizedText, t } from './localization';
-import courtyardBackground from '../assets/macau-courtyard-act-one.png';
-import playerLantern from '../assets/player-lantern.png';
-import playerLeft from '../assets/player-left.png';
-import playerRight from '../assets/player-right.png';
+import courtyardBackground from '../assets/optimized/macau-courtyard-act-one.webp';
+import playerLantern from '../assets/optimized/player-lantern.webp';
+import playerLeft from '../assets/optimized/player-left.webp';
+import playerRight from '../assets/optimized/player-right.webp';
 
 const WIDTH = 1600;
 const HEIGHT = 900;

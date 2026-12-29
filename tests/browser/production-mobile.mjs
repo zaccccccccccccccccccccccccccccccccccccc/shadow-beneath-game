@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { createServer } from 'vite';
+import { build, preview } from 'vite';
 import { resumeFixture, SAVE } from './fixtures.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const output = path.join(root, 'outputs', 'production-mobile');
+const output = path.join(process.env.SHADOW_REPORT_ROOT || path.join(root, 'outputs'), 'production-mobile');
 const viewport = { width: 844, height: 390 };
 
 export function canvasPoint(bounds, x, y) {
@@ -144,12 +144,12 @@ async function run() {
     page.on('response', response => { if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`); });
     context.on('close', () => report.diagnostics.push({ viewport: size, errors }));
     try {
-      await page.goto(baseUrl, { waitUntil: 'commit', timeout: 45000 });
+      await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 90000 });
       // The HTML already says "gate" before main.ts imports and CSS finish loading.
       // Wait for main's localized button copy and applied layout, not that initial attribute.
       await page.waitForFunction(() => document.body?.dataset.gameUi === 'gate'
         && document.querySelector('#start-game')?.textContent.includes('新')
-        && getComputedStyle(document.querySelector('#app')).display === 'grid', null, { timeout: 45000 });
+        && getComputedStyle(document.querySelector('#app')).display === 'grid', null, { timeout: 90000 });
       await page.locator('#start-game').waitFor({ state: 'attached' });
       assert.equal(await page.evaluate(() => 'sandboxGame' in window), false);
       assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true);
@@ -207,17 +207,15 @@ async function run() {
       ? pathToFileURL(path.resolve(process.env.PLAYWRIGHT_MODULE)).href
       : new URL('../../outputs/browser-deps/node_modules/playwright/index.mjs', import.meta.url).href;
     const { chromium } = await import(moduleUrl);
-    server = await createServer({
-      root, configFile: false, base: '/', clearScreen: false, cacheDir: path.join(output, '.vite'),
-      server: { host: '127.0.0.1', port: 0, hmr: false, watch: { ignored: ['**/outputs/**'] } },
-      optimizeDeps: { entries: ['index.html'], include: ['phaser'] },
-    });
-    await server.listen();
+    await build({ root, configFile: false, base: './', logLevel: 'warn',
+      build: { outDir: path.join(output, 'site'), emptyOutDir: false } });
+    server = await preview({ root, configFile: false, base: '/',
+      build: { outDir: path.join(output, 'site') }, preview: { host: '127.0.0.1', port: 0 } });
     baseUrl = `${server.resolvedUrls.local[0]}index.html`;
     report.url = baseUrl;
     browser = await chromium.launch({
       executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true,
-      args: ['--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+      args: ['--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--no-first-run', '--no-proxy-server', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
     });
     report.browserVersion = browser.version();
 
@@ -330,7 +328,7 @@ async function run() {
     console.error(report.fatal);
   } finally {
     await browser?.close();
-    await server?.close();
+    if (server?.httpServer) await new Promise(resolve => server.httpServer.close(resolve));
     report.finishedAt = new Date().toISOString();
     await writeFile(path.join(output, 'report.json'), JSON.stringify(report, null, 2));
     await writeFile(path.join(output, `report-${report.startedAt.replace(/[:.]/g, '-')}.json`), JSON.stringify(report, null, 2));
