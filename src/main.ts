@@ -12,6 +12,8 @@ import { installMusicAutoplay, isMusicEnabled, setMusicEnabled } from './game/mu
 import './styles.css';
 import './music-ui.css';
 import './gate-visual.css';
+import { visitHouse } from './house';
+document.getElementById('house-entry')?.addEventListener('click',()=>visitHouse(getLocale()==='zh-Hans'));
 import { mountGateVisual } from './visual-entry';
 
 const disposeGateVisual = mountGateVisual();
@@ -60,6 +62,8 @@ const localeFields: Array<[string, Parameters<typeof t>[0]]> = [
 ];
 function applyLocale(): void {
   const locale = getLocale();
+  const house = document.getElementById('house-entry');
+  if(house) house.textContent = locale === 'zh-Hans' ? '街屋 · 六灵馆' : '街屋 · 六靈館';
   document.documentElement.lang = locale;
   document.title = locale === 'zh-Hans' ? '阴影之下 · 六幕连续调查' : '陰影之下 · 六幕連續調查';
   if (localeSelect) localeSelect.value = locale;

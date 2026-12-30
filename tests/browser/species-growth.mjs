@@ -49,7 +49,7 @@ async function read(page) {
     return {
       chapter: scene.chapter, area: scene.area, player: { x: scene.player.x, y: scene.player.y },
       selected: scene.selectedSpirit, panel: scene.companionLayer ? scene.companionPanelMode : null,
-      roster: scene.companionRosterOpen, questionIndex: scene.activeQuestionIndex,
+      roster: !!document.querySelector('dialog.house[open]'), questionIndex: scene.activeQuestionIndex,
       activeSnackId: scene.activeSnackId, walking: scene.walking,
       pets, progress, ground: scene.fruitLayout.filter(fruit => !claimed.has(fruit.id)).map(fruit => fruit.id).sort(),
       markers: [...scene.snackMarkers.keys()].sort(),
@@ -113,10 +113,12 @@ async function relocateFixture(page, area, point, entry) {
 }
 
 async function openSpecies(page, spirit) {
-  await pressGameplayKey(page, 'p', s => s.companionRosterOpen);
-  const labels = await collectUiText(page);
-  for (const item of model.spirits) assert.ok(labels.some(label => label.text === item.name.hant), `roster shows ${item.id}`);
-  await clickCanvasText(page, spirit.name.hant);
+  await pressGameplayKey(page, 'p', s => !!document.querySelector('dialog.house[open]'));
+  const signs = page.locator('.house nav button');
+  assert.deepEqual(await signs.evaluateAll(nodes=>nodes.map(n=>n.textContent)), model.spirits.map(item=>item.name.hant));
+  await signs.nth(model.spirits.findIndex(item=>item.id===spirit.id)).click();
+  await page.locator('.house .feed').click();
+  await page.waitForSelector('dialog.house',{state:'detached'});
   const state = await read(page);
   assert.equal(state.selected, spirit.id);
   assert.equal(state.panel, 'intro');

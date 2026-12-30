@@ -44,3 +44,11 @@
 @media(max-width:680px){.gate-masthead{padding:16px 24px}.gate-brand i{display:none}.gate-layout{display:flex;flex-direction:column;gap:20px;padding:26px 24px 20px;min-height:0;max-width:540px}.gate-heading{text-align:left;padding:0}.gate-edition{margin-bottom:15px}#profile-gate h1{font-size:58px}#profile-gate .gate-story{font-size:12px;line-height:1.9;margin-top:16px}.gate-chapter{margin-top:16px;font-size:10px}.gate-world{align-self:stretch;flex:none;order:1;margin:-12px -20px 0;height:310px;min-height:310px}.gate-world figcaption{left:24px;right:24px;bottom:0;font-size:10px}.gate-scene-coordinate{right:26px;top:10px}.gate-panel{order:2;width:100%;max-width:none;padding:0}.gate-footer{margin:0 24px;font-size:9px;padding:18px 0;letter-spacing:.06em}.gate-footer>span:last-child{display:none}#profile-gate .gate-kicker{font-size:10px}#profile-gate .gate-extras button{font-size:11px}#profile-gate .gate-panel .music-setting{margin:6px 0}}
 @media(max-height:600px) and (min-width:681px){.gate-masthead{padding-block:10px}.gate-layout{min-height:680px;padding-top:28px}.gate-world{height:550px}.gate-panel{max-width:360px}#profile-gate h1{font-size:60px}.gate-edition{margin-bottom:12px}.gate-chapter{margin-top:15px}#profile-gate .gate-story{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.scene-live-dot{animation:none}#profile-gate *{scroll-behavior:auto;transition:none!important}}
+#profile-gate #house-entry{width:auto;margin:0 0 0 auto;min-height:44px;padding:8px 16px;border:1px solid #b39c6a80;background:transparent;color:#edcd92;font-size:14px;white-space:nowrap}
+@media(max-width:680px){.gate-masthead{gap:8px;padding-inline:12px}.gate-brand{gap:5px;font-size:11px}#profile-gate #house-entry{padding:6px;font-size:12px}}
+#profile-gate .gate-world #house-entry{position:absolute;right:12%;bottom:16%;z-index:4;background:#142226f5;color:#ffe4a9;border:2px ridge #d7b075;box-shadow:0 5px 14px #0009;letter-spacing:.12em;transform:rotate(-3deg)}
+#profile-gate .gate-world #house-entry:before{content:'✦　'}
+#profile-gate .gate-world #house-entry:hover{transform:rotate(0deg) translateY(-3px)}
+.house .cabinet button:not([aria-pressed=true]){background:#40281b}
+.house .cabinet button[aria-pressed=true] span{display:none}
+@media(max-width:680px){#profile-gate .gate-world #house-entry{bottom:17%;right:7%}}

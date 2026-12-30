@@ -36,6 +36,7 @@ import qinglongGuardian from '../assets/optimized/spirit-qinglong-guardian-walk.
 import calmFruit from '../assets/optimized/fruit-calm.webp';
 import recordFruit from '../assets/optimized/fruit-record.webp';
 import daylightFruit from '../assets/optimized/fruit-daylight.webp';
+import { visitHouse } from '../house';
 import { getLocale, localizedText, t, type CopyKey } from './localization';
 import { canFastTravelTo, isChapterComplete } from './progression';
 import { getPlayerName } from './profile';
@@ -108,7 +109,7 @@ export class WorldScene extends Phaser.Scene {
   private activeDialogueActions: Array<() => void> = [];
   private lateConclusionPage: 'rules' | 'reward' | 'finale' = 'rules';
   private notebookPage = 0;
-  private companionRosterOpen = false;
+
   private queuedKeys = new Set<Phaser.Input.Keyboard.Key>();
   private miniHudObjects: Phaser.GameObjects.GameObject[] = [];
   private objectiveHudObjects: Phaser.GameObjects.GameObject[] = [];
@@ -1132,7 +1133,7 @@ export class WorldScene extends Phaser.Scene {
     if (item.id === 'case-file') this.tutorial.file = true;
     this.updateObjectives(true);
     this.dialogueLayer = this.add.container(0, 0).setScrollFactor(0).setDepth(100);
-    this.dialogueLayer.add(this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.48).setInteractive());
+    this.dialogueLayer.add(this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.29).setInteractive());
     if (this.chapter >= 4) { this.drawLateDialogue(item); return; }
     const step = this.chapter === 2 ? this.secondActStepFor(item.id) : undefined;
     this.drawDialogue(item, this.chapter === 3 ? thirdActSteps.find(s => s.id === item.id)?.story ?? t(item.intro) : step ? this.secondActStory(step) : t(item.intro), item.choices);
@@ -1147,8 +1148,14 @@ export class WorldScene extends Phaser.Scene {
     const touch = this.touchLayout;
     const buttonY = touch ? 780 : 828;
     layer.removeAll(true);
-    layer.add(this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.48).setInteractive());
-    layer.add(this.add.rectangle(WIDTH / 2, touch ? 655 : 735, 1440, touch ? 460 : 300, 0x102631, 0.98).setStrokeStyle(3, 0xdcb96b));
+    layer.add(this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.29).setInteractive());
+    const top = touch ? 425 : 585;
+    const panel = this.add.graphics();
+    panel.fillStyle(0x09171b,.97).fillRoundedRect(80,top,1440,touch?460:300,18);
+    panel.fillStyle(0x244045,.55).fillRoundedRect(98,top+14,288,touch?430:270,12);
+    panel.fillStyle(0xd6b985).fillRect(420,top+8,108,3);
+    panel.lineStyle(1,0xd6b985,.3).lineBetween(420,top+59,1200,top+59);
+    layer.add(panel);
     layer.add(this.add.rectangle(250, touch ? 825 : 856, 212, 26, 0x071019, 0.4));
     // responseMode means the NPC has answered a choice, not that the player speaks.
     const portrait = item.id === 'mentor'
@@ -1159,7 +1166,7 @@ export class WorldScene extends Phaser.Scene {
     layer.add(portrait);
     this.tweens.add({ targets: portrait, alpha: { from: 0.25, to: 1 }, duration: 230 });
     layer.add(localizedText(this, 420, touch ? 500 : 616, t(item.name), { fontSize: touch ? '32px' : '22px', color: '#e7c36d', fontStyle: 'bold' }));
-    layer.add(localizedText(this, 420, touch ? 550 : 658, wrapCjkText(body, touch ? 32 : 44), { fontSize: touch ? '29px' : '21px', color: '#f0eee1', wordWrap: { width: 1030 }, lineSpacing: touch ? 11 : 7 }));
+    layer.add(localizedText(this, 420, touch ? 550 : 658, wrapCjkText(body, touch ? 32 : 44), { fontSize: touch ? '29px' : '24px', color: '#f0eee1', wordWrap: { width: 1030 }, lineSpacing: touch ? 11 : 7 }));
     this.addButton(layer, 1370, touch ? 490 : 615, 230, t('dialogueLeave'), () => this.advanceDialogue(), true);
     if (!choices) {
       this.addButton(layer, 1190, buttonY, touch ? 310 : 230, t('dialogueContinue'), () => this.advanceDialogue(), true);
@@ -1985,7 +1992,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private renderCompanionPanel(message?: string): void {
-    this.companionRosterOpen = false;
+
     this.companionLayer?.destroy(true);
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(135);
     this.companionLayer = layer;
@@ -2075,18 +2082,6 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private handleCompanionPointer(x: number, y: number): void {
-    if (this.companionRosterOpen) {
-      if (hitsButton(x, y, 800, 785, 330, this.touchLayout ? 88 : 54)) { this.closeCompanionPanel(); return; }
-      for (let i = 0; i < spirits.length; i++) {
-        const cx = 430 + i % 3 * 370, cy = 310 + Math.floor(i / 3) * 225;
-        if (Math.abs(x - cx) <= 165 && Math.abs(y - cy) <= 98) {
-          const id = spirits[i].id;
-          if (!this.ownsSpirit(id)) { this.showToast(`完成第${i + 1}幕並領獎後，這位精靈才會同行。`); return; }
-          this.selectedSpirit = id; this.companionPanelMode = 'intro'; this.activeSnackId = null; this.renderCompanionPanel(); return;
-        }
-      }
-      return;
-    }
     if (hitsButton(x, y, 1200, 125, 220, this.touchLayout ? 88 : 54)) { this.closeCompanionPanel(); return; }
     if (hitsButton(x, y, 1110, 650, 250, this.touchLayout ? 88 : 54) && this.companionPanelMode === 'intro') { this.closeCompanionPanel(); return; }
     if (this.companionPanelMode === 'intro' && this.companionProgress.snacks > 0 && hitsButton(x, y, 770, 650, 260, this.touchLayout ? 88 : 54)) { this.feedCompanion(); return; }
@@ -2105,32 +2100,22 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private closeCompanionPanel(): void { this.companionLayer?.destroy(true); this.companionLayer = null; this.companionRosterOpen = false; }
+  private closeCompanionPanel(): void { this.companionLayer?.destroy(true); this.companionLayer = null; }
 
   private openCompanionRoster(): void {
-    if (this.dialogueLayer || this.chapterLayer || this.helpLayer || this.mapLayerUi || this.notebookLayer) return;
-    this.companionLayer?.destroy(true);
-    this.companionRosterOpen = true;
-    const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(135); this.companionLayer = layer;
-    layer.add(this.add.rectangle(800, 450, 1600, 900, 0x071019, .94));
-    layer.add(localizedText(this, 800, 112, '六靈同行 · 夥伴檔案', { fontSize: '36px', color: '#ffe0a0', fontStyle: 'bold' }).setOrigin(.5));
-    layer.add(localizedText(this, 800, 164, '點選已領取的精靈，查看專屬果實與成長進度。', { fontSize: '22px', color: '#c4dcd0' }).setOrigin(.5));
-    spirits.forEach((spirit, i) => {
-      const x = 430 + i % 3 * 370, y = 310 + Math.floor(i / 3) * 225;
-      const owned = this.ownsSpirit(spirit.id), p = this.spiritProgress[spirit.id];
-      const stage = getCompanionGrowthStage(p.fed);
-      layer.add(this.add.rectangle(x, y, 330, 196, owned ? 0x193b48 : 0x142530).setStrokeStyle(2, owned ? 0xe9c66f : 0x47616a));
-      if (owned) {
-        const portrait=this.add.sprite(x-85,y+48,`world-${spirit.id}-${stage.id}`,0);
-        applySpiritDirection(portrait,spirit.id,this.spiritProgress[spirit.id].fed,'front',false,0);
-        portrait.setScale(portrait.scaleX*.72,portrait.scaleY*.72);layer.add(portrait);
-      }
-      else layer.add(localizedText(this, x - 85, y - 15, '?', { fontSize: '62px', color: '#627e82' }).setOrigin(.5));
-      layer.add(localizedText(this, x + 42, y - 50, owned ? spiritNames[spirit.id] : `第${i + 1}幕獎勵`, { fontSize: '23px', color: owned ? '#ffe0a0' : '#9bb5b1' }).setOrigin(.5));
-      layer.add(localizedText(this, x + 42, y - 6, owned ? spirit.virtue.hant : '尚未領取', { fontSize: '18px', color: '#c4dcd0' }).setOrigin(.5));
-      layer.add(localizedText(this, x, y + 65, owned ? `果實 ${p.snacks} · 投餵 ${p.fed}/6 · ${spirit.forms.find(f => f.id === stage.id)!.hant}` : '完成調查 → 閱讀規則 → 領獎', { fontSize: '17px', color: '#a8c8bb' }).setOrigin(.5));
-    });
-    this.addButton(layer, 800, 785, 330, '回到街區', () => this.closeCompanionPanel(), true);
+    if (this.dialogueLayer || this.chapterLayer || this.helpLayer || this.mapLayerUi || this.notebookLayer || this.companionLayer) return;
+    this.stopNavigation();
+    this.companionLayer = this.add.container(0,0);
+    let chosen: SpiritId | undefined;
+    const house = visitHouse(getLocale()==='zh-Hans', id=>({owned:this.ownsSpirit(id), ...this.spiritProgress[id]}), id=>{chosen=id});
+    const dispose=()=>house.close();
+    this.events.once('shutdown',dispose);
+    house.addEventListener('close',()=>{
+      this.events.off('shutdown',dispose);
+      if(!this.sys.isActive()) return;
+      this.closeCompanionPanel();
+      if(chosen){this.selectedSpirit=chosen;this.openCompanionPanel()}
+    },{once:true});
   }
 
   private closePanels(): void {

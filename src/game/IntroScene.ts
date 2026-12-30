@@ -13,7 +13,7 @@ import { createBrowserPrologueSpeech, createProloguePlayback, selectPrologueVoic
 
 const WIDTH = 1600;
 const HEIGHT = 900;
-const PORTRAIT_SIZE = 512;
+
 const TITLE_FONT = 'Georgia, "Songti TC", PMingLiU, SimSun, serif';
 
 export class IntroScene extends Phaser.Scene {
@@ -111,98 +111,61 @@ export class IntroScene extends Phaser.Scene {
     this.card.iterate((child: Phaser.GameObjects.GameObject) => this.tweens.killTweensOf(child));
     this.card.removeAll(true);
     const isMentor = item.actor === 'rong-jie';
-    const portraitX = isMentor ? 340 : 1260;
-    const textX = isMentor ? 744 : 104;
-    const direction = isMentor ? -1 : 1;
-    // Every expression and shot uses the same complete 724px frame at one scale.
-    const portrait = this.add.image(portraitX, 740, isMentor ? 'intro-mentor-bust' : 'intro-player-bust', this.index === 2 ? 1 : 0)
-      .setDisplaySize(PORTRAIT_SIZE, PORTRAIT_SIZE).setOrigin(0.5, 1).setFlipX(!isMentor);
-    const props = this.createProps(isMentor ? 1110 : 584, 260);
-    const speakerName = item.actor === 'player' ? getPlayerName() : item.speaker;
-    const kicker = localizedText(this, textX, 382, this.cardCopy('Kicker'), { fontSize: '18px', color: '#c4b49a', letterSpacing: 2 });
-    const title = localizedText(this, textX, 418, this.cardCopy('Title'), {
-      fontFamily: TITLE_FONT, fontSize: '42px', color: '#eee8dc', wordWrap: { width: 752 },
-    });
-    const speaker = localizedText(this, textX, 490, speakerName, { fontSize: '21px', color: '#d3bd96' });
-    const dialogue = this.cardCopy('Body');
-    const pause = dialogue.includes('。') ? '。' : '？';
-    const body = localizedText(this, textX, 532, wrapCjkText(dialogue.replace(pause, `${pause}\n`).trim(), 22), {
-      fontSize: '32px', color: '#eeeae2', wordWrap: { width: 752 }, lineSpacing: 10,
-      shadow: { offsetX: 0, offsetY: 2, color: '#080b10', blur: 4, fill: true },
-    });
-    const progress = this.add.graphics();
-    for (let i = 0; i < prologueCards.length; i++) {
-      progress.fillStyle(i <= this.index ? 0xc8b18b : 0x4b4b4a);
-      progress.fillRect(textX + i * 37, 717, 27, 2);
+    const speakerName = isMentor ? item.speaker : getPlayerName();
+    const frame = [0, 1, 1, 1, 2][this.index];
+    const player = this.add.image(1310, 763, 'intro-player-bust', isMentor ? (this.index === 4 ? 1 : 0) : frame)
+      .setFlipX(true).setOrigin(.5,1);
+    const mentor = this.add.image(290, 763, 'intro-mentor-bust', isMentor ? frame : this.index === 3 ? 2 : 1)
+      .setOrigin(.5,1);
+    const active = isMentor ? mentor : player;
+    const listener = isMentor ? player : mentor;
+    active.setDisplaySize(570,570);
+    listener.setDisplaySize(490,490).setTint(0x99abb5);
+    if(this.index===2){
+      const badge = this.add.container(800,380).setAngle(-5);
+      const tag = this.add.graphics();
+      tag.lineStyle(9,0x1c333b).lineBetween(-75,-192,0,-86).lineBetween(75,-192,0,-86);
+      tag.fillStyle(0x192d32).fillRoundedRect(-160,-89,320,178,12);
+      tag.fillStyle(0xf4e9d6).fillRoundedRect(-152,-81,304,162,8);
+      tag.fillStyle(0xb49a65).fillRoundedRect(-21,-85,42,10,4);
+      badge.add([tag,localizedText(this,0,-46,t('prologueBadge')+'  /  '+t('prologueIntern'),{fontSize:'24px',color:'#5a503c'}).setOrigin(.5),
+        localizedText(this,0,15,Array.from(getPlayerName()).slice(0,12).join(''),{fontSize:'20px',color:'#192d32'}).setOrigin(.5)]);
+      this.card.add(badge);
+      if(!this.reducedMotion)this.tweens.add({targets:badge,angle:4,duration:950,ease:'Sine.InOut',yoyo:true});
     }
-    const cue = localizedText(this, textX + 752, 705, `${t('replay')}  ${this.index + 1}/${prologueCards.length}`, {
-      fontSize: '16px', color: '#aaa69e', letterSpacing: 1,
-    }).setOrigin(1, 0);
-    this.card.add([props, portrait, kicker, title, speaker, body, progress, cue]);
-    this.card.setY(0);
-    if (this.reducedMotion) {
-      this.card.setAlpha(1);
-      props.setY(248).setAngle(isMentor ? -3 : 3);
-    } else {
+    const paper = this.add.graphics();
+    paper.fillStyle(0x0a1419,.96).fillRoundedRect(60,591,1480,172,18);
+    paper.fillStyle(0xd3ae71).fillRect(isMentor?110:1360,591,130,4);
+    const speaker = localizedText(this,110,612,speakerName,{fontSize:'28px',color:'#efcb88',fontStyle:'bold'});
+    const body = localizedText(this,110,661,wrapCjkText(this.cardCopy('Body'),36),{
+      fontSize:'36px',color:'#fff4df',lineSpacing:9,
+    });
+    const cue = localizedText(this,1480,618,this.cardCopy('Kicker')+'    '+(this.index+1)+' / '+prologueCards.length,
+      {fontSize:'20px',color:'#b2c3bd'}).setOrigin(1,0);
+    this.card.add([listener, active]);
+    if(this.index>=3){
+      const file = this.add.container(800,365).setAngle(-4);
+      const g = this.add.graphics();
+      g.fillStyle(0x080b0c,.52).fillRect(-184,-113,394,250);
+      g.fillStyle(0xbda078).fillRect(-198,-130,394,252);
+      g.fillStyle(0xeee2ca).fillRect(-183,-126,378,245);
+      g.lineStyle(1,0x625034,.4).lineBetween(-150,-22,163,-22);
+      const heading=localizedText(this,-149,-94,t('prologueFile'),{fontSize:'36px',color:'#3c3328',fontFamily:TITLE_FONT});
+      const label=localizedText(this,-149,3,t('prologueApproval'),{fontSize:'23px',color:'#534431'});
+      const days=localizedText(this,92,48,t('prologueDays'),{fontSize:'43px',color:'#933d30',fontStyle:'bold'}).setOrigin(.5);
+      g.lineStyle(3,0x933d30).strokeEllipse(92,48,161,74);
+      file.add([g,heading,label,days]);
+      this.card.add(file);
+      if(!this.reducedMotion)this.tweens.add({targets:file,angle:2,y:350,duration:760,ease:'Cubic.Out'});
+    }
+    this.card.add([paper,speaker,body,cue]);
+    this.card.setAlpha(1).setY(0);
+    if(!this.reducedMotion){
       this.card.setAlpha(0);
-      portrait.setX(portraitX + direction * 24).setAlpha(0);
-      this.tweens.add({ targets: this.card, alpha: 1, duration: 360, ease: 'Cubic.Out' });
-      this.tweens.add({ targets: portrait, x: portraitX, alpha: 1, duration: 560, ease: 'Sine.Out' });
-      this.tweens.add({ targets: props, y: 248, angle: isMentor ? -3 : 3, duration: 680, ease: 'Cubic.Out' });
+      this.tweens.add({targets:this.card,alpha:1,duration:240});
+      this.tweens.add({targets:active,y:{from:783,to:763},duration:520,ease:'Sine.Out'});
     }
     this.playCard();
-  }
-
-  private createProps(x: number, y: number): Phaser.GameObjects.Container {
-    const props = this.add.container(x, y).setAngle(this.index === 3 ? 7 : -7);
-    const paper = this.add.graphics();
-    paper.fillStyle(0x000000, 0.32);
-    paper.fillRect(-179, -85, 370, 196);
-    paper.fillStyle(0x95816a);
-    paper.fillRect(-190, -104, 370, 196);
-    paper.fillStyle(0xd2c7b0);
-    paper.fillRect(-178, -100, 358, 190);
-    paper.lineStyle(1, 0x5b5347, 0.23);
-    for (let i = 0; i < 4; i++) paper.lineBetween(-148, 1 + i * 20, 130 - (i % 2) * 40, 1 + i * 20);
-    props.add(paper);
-    const labelStyle = { fontSize: '18px', color: '#544c40', letterSpacing: 2 };
-    if (this.index < 2) {
-      props.add(localizedText(this, -146, -74, t('prologueInvitation'), { ...labelStyle, fontSize: '27px', fontFamily: TITLE_FONT }));
-      props.add(localizedText(this, -146, 58, 'CCAC', { ...labelStyle, fontFamily: 'Georgia, serif', fontSize: '16px' }));
-      if (this.index === 1) {
-        const pen = this.add.graphics();
-        pen.fillStyle(0x111820);
-        pen.fillRoundedRect(118, -83, 12, 154, 4);
-        pen.fillStyle(0xbca77f);
-        pen.fillRect(118, -59, 12, 5);
-        pen.fillTriangle(118, 71, 130, 71, 124, 86);
-        pen.lineStyle(2, 0xbca77f);
-        pen.lineBetween(125, -80, 125, -28);
-        props.add(pen);
-      }
-    } else if (this.index === 2) {
-      const badge = this.add.graphics();
-      badge.lineStyle(7, 0x343b3f);
-      badge.beginPath().moveTo(-90, -106).lineTo(0, -50).lineTo(90, -106).strokePath();
-      badge.fillStyle(0x212a30);
-      badge.fillRoundedRect(-128, -54, 256, 150, 6);
-      badge.fillStyle(0xe5ddca);
-      badge.fillRoundedRect(-121, -47, 242, 136, 3);
-      badge.fillStyle(0xa99773);
-      badge.fillRect(-16, -46, 32, 5);
-      props.add(badge);
-      props.add(localizedText(this, -98, -30, t('prologueBadge'), labelStyle));
-      props.add(localizedText(this, -98, 5, wrapCjkText(getPlayerName(), 8), { fontSize: '22px', color: '#292e31', wordWrap: { width: 196 } }));
-      props.add(localizedText(this, 98, 64, t('prologueIntern'), { fontSize: '15px', color: '#625c50' }).setOrigin(1, 0));
-    } else {
-      props.add(localizedText(this, -146, -77, t('prologueFile'), { ...labelStyle, fontSize: '27px', fontFamily: TITLE_FONT }));
-      props.add(localizedText(this, -146, -36, t('prologueApproval'), labelStyle));
-      const stamp = this.add.container(74, 32).setAngle(-8);
-      stamp.add(this.add.rectangle(0, 0, 150, 67).setStrokeStyle(2, 0x974f40, 0.8));
-      stamp.add(localizedText(this, 0, 0, t('prologueDays'), { fontSize: '34px', color: '#914d3e', fontFamily: TITLE_FONT }).setOrigin(0.5));
-      props.add(stamp);
-    }
-    return props;
   }
 
   private cardCopy(kind: 'Kicker' | 'Title' | 'Body'): string {

@@ -1,0 +1,24 @@
+.house{background:#112429;color:#fff1d2;border:1px solid #a8885b;padding:0;width:min(1020px,96vw);max-width:98vw;max-height:96dvh;overflow:auto;font:16px 'Noto Sans TC',sans-serif}
+.house::backdrop{background:#031014df}
+.house header{display:flex;align-items:center;justify-content:space-between;padding:8px 4%;letter-spacing:.14em}
+.house button{font:inherit;cursor:pointer;background:#173239;color:#ffebbd;padding:8px 14px;border:1px solid #b59962;min-height:44px}
+.house button:disabled{cursor:default;opacity:.8}
+.house button[aria-pressed=true]{color:#1d2729;background:#eed29c}
+.house .room{perspective:920px;overflow:hidden;height:clamp(235px,43dvh,435px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 44%,#936c43aa,transparent 62%),linear-gradient(#182524c9,#140f0bae),url('./assets/optimized/tutorial-courtyard.webp') center/cover}
+.cabinet{position:relative;width:clamp(86px,15vw,168px);height:64%;transform-style:preserve-3d;transform:translateZ(-175px) rotateY(var(--turn));transition:transform .68s cubic-bezier(.2,.7,.25,1)}
+.house .cabinet button{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;padding:6px 0;transform:rotateY(calc(var(--i)*60deg)) translateZ(clamp(120px,25vw,295px));background:linear-gradient(90deg,#3b251a,#926543,#3b251a);border:4px ridge #c4a474;box-shadow:0 12px 0 #38251c,0 20px 28px #0008;backface-visibility:hidden;color:#ffe2ad}
+.house .cabinet button[aria-pressed=true]{background:radial-gradient(ellipse at 50% 26%,#d6ab62,#473226 78%);box-shadow:0 12px #442e20,0 0 40px #ffbd5566}
+.cabinet span{position:absolute;top:22%;font-size:36px}
+.cabinet img{position:absolute;bottom:16%;width:125%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 5px #0008);pointer-events:none}
+.house .plaque{padding:15px 4% 22px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.house h2,.house p{margin:0}.house h2{font:26px Georgia,serif;color:#f1cc8c}.house p{grid-column:1/-1;font-size:15px}
+.house .forms{display:flex;gap:6px;flex-wrap:wrap}.house small{flex-basis:100%;color:#c4d3cb}.house .feed{grid-column:2;grid-row:1}
+@media(max-width:650px){.house .plaque{display:block}.house p,.house .feed{margin-top:10px}.house .forms{margin-top:12px}.house button{font-size:13px;padding-inline:7px}.house h2{font-size:21px}.house .forms button{flex:1}.house .cabinet{transform:translateZ(-100px) rotateY(var(--turn))}}
+@media(prefers-reduced-motion:reduce){.cabinet{transition:none}}
+.house .room{touch-action:pan-y;user-select:none}.house .cabinet button{min-width:0}.house .cabinet img{-webkit-user-drag:none}
+.house .room{position:relative}
+.house .keeper{position:absolute;bottom:0;left:0;width:min(21vw,205px);aspect-ratio:1;background:url('./assets/optimized/rong-jie-expressions.webp') center/300% 100% no-repeat;pointer-events:none;z-index:3;mask-image:linear-gradient(black 82%,transparent)}
+.house .plaque{background:linear-gradient(105deg,#1c3536,#0a191d)}
+.house .room:after{content:'‹　　　　　　　　　›';position:absolute;pointer-events:none;top:40%;color:#ffe0aa;font-size:24px;white-space:pre}
+@media(max-width:650px){.house .keeper{width:22vw}.house .room:after{font-size:16px}}
+.house nav{display:grid;grid-template-columns:repeat(6,1fr);background:#0c1b20}.house nav button{border:0;border-bottom:1px solid #bda67260;padding:4px 0;min-height:44px}.house nav button[aria-pressed=true]{box-shadow:inset 0 -3px #c49346}

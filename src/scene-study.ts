@@ -1,3 +1,5 @@
+import {visitHouse} from './house';
+import {getLocale} from './game/localization';
 import './fonts.css';
 import './scene-study.css';
 import { mountCourtyard, type CourtyardView } from './visual/courtyard-scene';
@@ -31,3 +33,5 @@ document.getElementById('study-glb')!.addEventListener('click', async event => {
 });
 document.getElementById('study-help')!.addEventListener('click', event => { const button = event.currentTarget as HTMLButtonElement; const open = button.getAttribute('aria-expanded') !== 'true'; button.setAttribute('aria-expanded', String(open)); document.getElementById('study-notes')!.hidden = !open; });
 window.addEventListener('pagehide', () => model.destroy(), { once: true });
+
+document.getElementById('house-door')!.onclick=()=>visitHouse(getLocale()==='zh-Hans');

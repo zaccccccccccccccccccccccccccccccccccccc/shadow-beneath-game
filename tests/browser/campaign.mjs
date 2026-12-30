@@ -176,8 +176,8 @@ try {
   }
   await waitForWorld(page,s=>s.lateConclusionPage==='finale'); await shot('six-act-finale');
   await clickCanvas(page,800,760); await waitForWorld(page,s=>!s.chapterLayer);
-  await tapKey('p');await waitForWorld(page,s=>s.companionRosterOpen);await shot('six-spirit-roster');
-  await clickCanvas(page,800,785);await waitForWorld(page,s=>!s.companionLayer);
+  await tapKey('p');await waitForWorld(page,s=>!!document.querySelector('dialog.house[open]'));await shot('six-spirit-roster');
+  await page.locator('.house .exit').click();await waitForWorld(page,s=>!s.companionLayer);
   assert.equal(await state(()=>window.sandboxGame.scene.keys.world.availableFruitSpots().length),36);
   await record('complete tutorial and all six acts');
   report.storage=await state(()=>Object.fromEntries(Object.entries(localStorage)));
