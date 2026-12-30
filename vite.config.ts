@@ -4,5 +4,6 @@ import { defineConfig } from 'vite';
 // subpath (for example, a school's static-site project page).
 export default defineConfig({
   base: './',
+  build: { rollupOptions: { input: { game: 'index.html', study: 'scene-study.html' } } },
   server: { watch: { ignored: ['**/work/**'] } },
 });

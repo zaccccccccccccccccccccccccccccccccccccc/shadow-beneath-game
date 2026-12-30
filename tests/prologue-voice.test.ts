@@ -282,13 +282,25 @@ describe('intro skip and next lifecycle', () => {
     expect(scene.showCard).not.toHaveBeenCalled();
   });
 
-  it('uses the distinct fourth and fifth localized cards for reading and narration', () => {
+  it('keeps the approval question and mentor follow-up on distinct localized cards', () => {
+    let locale = 'zh-Hant';
+    vi.stubGlobal('window', { localStorage: { getItem: () => locale, setItem: (_key: string, value: string) => { locale = value; } } });
     const { scene } = sceneHarness();
-    scene.index = 3;
-    expect(scene.cardCopy('Title')).toBe('從一名見習生開始');
-    expect(scene.cardCopy('Body')).toContain('暫時不知道的');
-    scene.index = 4;
-    expect(scene.cardCopy('Title')).toBe('我們出發吧');
-    expect(scene.cardCopy('Body')).toContain('先熟悉總部和街區');
+    for (const language of ['zh-Hant', 'zh-Hans'] as const) {
+      setLocale(language);
+      scene.index = 3;
+      const questionTitle = scene.cardCopy('Title');
+      const question = scene.cardCopy('Body');
+      expect(question).toMatch(/南[湾灣].*18\s*天/);
+      expect(prologueCards[scene.index].actor).toBe('player');
+
+      scene.index = 4;
+      expect(scene.cardCopy('Title')).not.toBe(questionTitle);
+      expect(scene.cardCopy('Body')).not.toBe(question);
+      expect(scene.cardCopy('Body')).toContain('不知道');
+      expect(scene.cardCopy('Body')).toContain('林主任');
+      expect(prologueCards[scene.index].actor).toBe('rong-jie');
+    }
+    setLocale('zh-Hant');
   });
 });

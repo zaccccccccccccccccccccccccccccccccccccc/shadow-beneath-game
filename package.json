@@ -17,6 +17,8 @@
   "dependencies": {
     "@fontsource/noto-sans-sc": "^5.3.1",
     "@fontsource/noto-sans-tc": "^5.3.1",
-    "phaser": "^4.2.1"
+    "@types/three": "^0.183.1",
+    "phaser": "^4.2.1",
+    "three": "^0.188.0"
   }
 }

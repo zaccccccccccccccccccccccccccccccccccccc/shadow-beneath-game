@@ -292,9 +292,16 @@ async function run() {
         assert.equal(await dialogue.page.evaluate(() => localStorage.getItem('under-shadow-dialogue-voice-enabled')), 'false');
         await voiceControls.getByRole('button', { name: /朗讀／重播/ }).tap();
         assert.equal(await dialogue.page.evaluate(() => localStorage.getItem('under-shadow-dialogue-voice-enabled')), 'true');
-        await dialogue.page.waitForFunction(() => window.voiceAudit.some(event => event.event === 'start'), null, {timeout:15000});
+        // Playback support is distinct from closing the conversation: a machine
+        // without Chinese voices must still exercise the actual end-talk button.
+        const chineseVoices = await dialogue.page.evaluate(() => speechSynthesis.getVoices().filter(voice => /^zh\b/i.test(voice.lang)).map(voice => voice.name));
+        await dialogue.page.waitForFunction(() => window.voiceAudit.some(event => event.event === 'start' || event.event === 'error'), null, {timeout:15000}).catch(() => {});
         const voiceAudit = await dialogue.page.evaluate(() => window.voiceAudit);
-        assert.ok(voiceAudit.some(event => event.event === 'request' && event.text.includes('先別急')));
+        const voiceStarted = voiceAudit.some(event => event.event === 'start');
+        if (chineseVoices.length) assert.ok(voiceStarted, 'An installed Chinese voice must start playback');
+        else report.observations.push({ name: 'Chinese speech playback', status: 'unverified', reason: 'Test browser has no installed Chinese voice', voiceAudit });
+        if (chineseVoices.length) assert.ok(voiceAudit.some(event => event.event === 'request' && event.text.includes('先別急')));
+        else assert.match(await voiceControls.innerText(), /未能播放|中文語音/, 'Unsupported speech must show an honest status');
         assert.equal(await dialogue.page.locator('#mobile-controls').isVisible(), false);
         await snapshot(dialogue.page, 'npc-dialogue-open');
         // Production touch layout places the persistent "結束交談" button here.
@@ -303,7 +310,7 @@ async function run() {
         assert.equal(await voiceControls.isVisible(), false, 'Closing dialogue must remove playback UI and cancel speech');
         await controlsReachable(dialogue.page);
         assert.deepEqual(dialogue.errors, []);
-        return { checkpoint: saved.position, npc: 'mentor', tappedAt: npc, endTalk: { x: 1370, y: 490 }, voiceAudit };
+        return { checkpoint: saved.position, npc: 'mentor', tappedAt: npc, endTalk: { x: 1370, y: 490 }, voiceAudit, chineseVoices, voiceStarted };
       });
     } finally { await dialogue.context.close(); }
 

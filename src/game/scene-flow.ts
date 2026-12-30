@@ -5,11 +5,11 @@ export const sceneKeys = ['intro', 'tutorial', 'act-one', 'next-patch'] as const
 export const prologueAutoAdvanceMs = 4200;
 
 export const prologueCards = [
-  {"actor":"rong-jie","speaker":"蓉姐","kicker":"一份邀請","title":"歡迎來到 CCAC","body":"見習申請通過了，歡迎加入。明天跟我去街區走走，先認認地方。"},
-  {"actor":"player","speaker":"你","kicker":"報到前一晚","title":"我能做甚麼？","body":"這一帶我倒是挺熟的。不過，真要查事情，我該先問誰、看甚麼？"},
-  {"actor":"rong-jie","speaker":"蓉姐","kicker":"第一天 · 廉政公署","title":"先走近，再判斷","body":"別急，先過去看看。聽人怎麼說，把你親眼見到的記下來，再回頭核對。"},
-  {"actor":"player","speaker":"你","kicker":"接過工作證","title":"從一名見習生開始","body":"明白。我會把親眼看見的和聽來的分開記。暫時不知道的，就先留着，查清楚再補。"},
-  {"actor":"rong-jie","speaker":"蓉姐","kicker":"街燈亮起","title":"我們出發吧","body":"走吧，先熟悉總部和街區。等接到檔案，我再跟你說要查甚麼。有不明白的，隨時問我。"},
+  {"actor":"rong-jie","speaker":"蓉姐","kicker":"第一晚 · 雨還沒停","title":"CCAC，第一晚","body":"到了？雨還沒停，先進來吧。歡迎來見習，今晚跟我一起。"},
+  {"actor":"player","speaker":"你","kicker":"門廊下","title":"筆帶了，證件還沒領","body":"好，筆我帶了。不過工作證還沒領，現在能進去嗎？"},
+  {"actor":"rong-jie","speaker":"蓉姐","kicker":"一張工作證","title":"替你帶來了","body":"工作證我替你帶來了，先戴上。外套濕了就放這邊，裡面有地方坐。"},
+  {"actor":"player","speaker":"你","kicker":"桌上的案卷","title":"十八天","body":"這份南灣項目的審批，只用了 18 天？怎麼這麼快？"},
+  {"actor":"rong-jie","speaker":"蓉姐","kicker":"走廊那頭","title":"一起去問","body":"我也還不知道。把這份檔案帶上吧，我們去找林主任，問問當時的情況。"},
 ] as const;
 
 export function allowsPointerNavigation(_: TutorialStep): boolean {

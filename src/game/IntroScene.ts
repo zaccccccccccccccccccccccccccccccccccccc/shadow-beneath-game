@@ -4,7 +4,7 @@ import { trackSceneLoading, sceneAssetsFailed } from './scene-loading';
 import tutorialBackground from '../assets/optimized/tutorial-courtyard.webp';
 import protagonistBust from '../assets/optimized/character-protagonist-expressions.webp';
 import mentorBust from '../assets/optimized/rong-jie-expressions.webp';
-import { prologueAutoAdvanceMs, prologueCards } from './scene-flow';
+import { prologueCards } from './scene-flow';
 import { getPlayerName } from './profile';
 import { getLocale, localizedText, prologueCopy, t } from './localization';
 import { setMusicZone } from './music';
@@ -13,11 +13,14 @@ import { createBrowserPrologueSpeech, createProloguePlayback, selectPrologueVoic
 
 const WIDTH = 1600;
 const HEIGHT = 900;
+const PORTRAIT_SIZE = 512;
+const TITLE_FONT = 'Georgia, "Songti TC", PMingLiU, SimSun, serif';
 
 export class IntroScene extends Phaser.Scene {
   private index = 0;
   private transitioning = false;
   private advancing = false;
+  private reducedMotion = false;
   private voiceEnabled = false;
   private playback?: ReturnType<typeof createProloguePlayback>;
   private controls?: HTMLDivElement;
@@ -38,46 +41,168 @@ export class IntroScene extends Phaser.Scene {
     this.index = 0;
     this.transitioning = false;
     this.advancing = false;
+    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     this.voiceEnabled = isDialogueVoiceEnabled();
     this.playback = createProloguePlayback({ advance: () => this.advance(), speech: createBrowserPrologueSpeech() });
     this.createControls();
     setMusicZone('tutorial');
     document.body.dataset.gameUi = 'intro';
-    const background = this.add.image(WIDTH / 2, HEIGHT / 2, 'intro-courtyard').setDisplaySize(WIDTH, HEIGHT).setTint(0x65737c);
-    this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x071019, 0.67);
-    this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x0e2531, 0.19);
-    localizedText(this, 92, 82, 'CCAC  /  見習生的第一天', { fontSize: '24px', color: '#f1d79a', letterSpacing: 3 });
-    localizedText(this, 92, 122, '陰影之下 · 序幕', { fontSize: '18px', color: '#afc6c5' });
-    const lanternGlow = this.add.circle(WIDTH * 0.69, HEIGHT * 0.58, 225, 0xe9b64d, 0.08).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: background, scale: 1.08, x: WIDTH * 0.47, y: HEIGHT * 0.47, duration: prologueAutoAdvanceMs * prologueCards.length, ease: 'Sine.InOut' });
-    this.tweens.add({ targets: lanternGlow, alpha: 0.22, scale: 1.15, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.InOut' });
-    this.card = this.add.container(WIDTH / 2, HEIGHT / 2).setDepth(10);
+    this.createSetting();
+    this.card = this.add.container(0, 0).setDepth(10);
     this.showCard();
-    this.cameras.main.fadeIn(520, 7, 16, 25);
+    if (!this.reducedMotion) this.cameras.main.fadeIn(520, 7, 16, 25);
     window.dispatchEvent(new CustomEvent('under-shadow-intro-ready'));
+  }
+
+  private createSetting(): void {
+    const background = this.add.image(WIDTH / 2, HEIGHT / 2, 'intro-courtyard').setTint(0x929b9f);
+    // Cover using the source aspect ratio; Phaser scale is relative to source pixels.
+    const coverScale = Math.max(WIDTH / background.width, HEIGHT / background.height);
+    background.setScale(coverScale);
+    if (!this.reducedMotion) {
+      this.tweens.add({ targets: background, scaleX: coverScale * 1.035, scaleY: coverScale * 1.035,
+        duration: 60000, ease: 'Sine.InOut' });
+    }
+    this.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0x090e14, 0.57);
+    const shade = this.add.graphics();
+    // Small opacity steps also render in the Canvas compatibility renderer.
+    for (let i = 0; i < 32; i++) {
+      shade.fillStyle(0x090d12, 0.12 + 0.84 * i / 31);
+      shade.fillRect(0, 260 + i * 16, WIDTH, 16);
+    }
+
+    const light = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    light.fillStyle(0xe8c891, 0.045);
+    light.beginPath().moveTo(1010, 68).lineTo(1160, 68).lineTo(800, 750).lineTo(420, 750).closePath().fillPath();
+    light.fillStyle(0xe8c891, 0.035);
+    light.beginPath().moveTo(1220, 68).lineTo(1300, 68).lineTo(1100, 750).lineTo(880, 750).closePath().fillPath();
+    if (!this.reducedMotion) {
+      this.tweens.add({ targets: light, alpha: 0.62, duration: 5800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      const rain = this.add.graphics({ y: -80 });
+      for (let i = 0; i < 64; i++) {
+        const x = (i * 173) % WIDTH;
+        const y = (i * 97) % HEIGHT;
+        rain.lineStyle(i % 3 === 0 ? 2 : 1, 0xc9d4dc, i % 3 === 0 ? 0.17 : 0.09);
+        rain.lineBetween(x, y, x - 12, y + 42);
+      }
+      // Tile the falling streaks behind the dialogue, with the letterbox hiding the edges.
+      this.tweens.add({ targets: rain, x: -24, y: 4, duration: 960, repeat: -1, ease: 'Linear' });
+    }
+    const sill = this.add.graphics();
+    sill.fillStyle(0x100f10, 0.68);
+    sill.beginPath().moveTo(0, 740).lineTo(WIDTH, 700).lineTo(WIDTH, 790).lineTo(0, 790).closePath().fillPath();
+    sill.lineStyle(2, 0xb9aa8c, 0.16);
+    sill.lineBetween(0, 740, WIDTH, 700);
+    // Foreground window edge, kept clear of both complete bust silhouettes.
+    this.add.rectangle(1574, 420, 18, 710, 0x080b0f, 0.86);
+    this.add.rectangle(WIDTH / 2, 34, WIDTH, 68, 0x06090d).setDepth(30);
+    this.add.rectangle(WIDTH / 2, 834, WIDTH, 132, 0x06090d).setDepth(30);
+    localizedText(this, 96, 100, t('gameTitle'), {
+      fontFamily: TITLE_FONT, fontSize: '36px', color: '#e7e2d8', letterSpacing: 6,
+    });
+    localizedText(this, 98, 154, t('prologueLocation'), { fontSize: '18px', color: '#b1b3b3', letterSpacing: 2 });
+    localizedText(this, 1504, 110, 'CCAC / PROLOGUE', {
+      fontFamily: 'Georgia, serif', fontSize: '16px', color: '#b7aa93', letterSpacing: 3,
+    }).setOrigin(1, 0);
   }
 
   private showCard(): void {
     const item = prologueCards[this.index];
+    this.card.iterate((child: Phaser.GameObjects.GameObject) => this.tweens.killTweensOf(child));
     this.card.removeAll(true);
     const isMentor = item.actor === 'rong-jie';
-    const panel = this.add.rectangle(0, 105, 1200, 350, 0x102631, 0.96).setStrokeStyle(3, 0xdeb86a);
-    const portrait = this.add.image(-390, 145, isMentor ? 'intro-mentor-bust' : 'intro-player-bust', 0)
-      .setDisplaySize(330, 330).setOrigin(0.5, 1).setDepth(2);
-    const nameplate = this.add.rectangle(-390, 181, 190, 46, 0xe6c36d).setOrigin(0.5).setDepth(3);
+    const portraitX = isMentor ? 340 : 1260;
+    const textX = isMentor ? 744 : 104;
+    const direction = isMentor ? -1 : 1;
+    // Every expression and shot uses the same complete 724px frame at one scale.
+    const portrait = this.add.image(portraitX, 740, isMentor ? 'intro-mentor-bust' : 'intro-player-bust', this.index === 2 ? 1 : 0)
+      .setDisplaySize(PORTRAIT_SIZE, PORTRAIT_SIZE).setOrigin(0.5, 1).setFlipX(!isMentor);
+    const props = this.createProps(isMentor ? 1110 : 584, 260);
     const speakerName = item.actor === 'player' ? getPlayerName() : item.speaker;
-    const speaker = localizedText(this, -390, 181, speakerName, { fontSize: '22px', color: '#17303b', fontStyle: 'bold' }).setOrigin(0.5).setDepth(3);
-    const kicker = localizedText(this, -210, -17, this.cardCopy('Kicker'), { fontSize: '17px', color: '#e6c36d', letterSpacing: 2 }).setDepth(3);
-    const title = localizedText(this, -210, 24, this.cardCopy('Title'), { fontSize: '38px', color: '#fff0cf', fontStyle: 'bold' }).setDepth(3);
-    const body = localizedText(this, -210, 93, wrapCjkText(this.cardCopy('Body'), 28), { fontSize: '24px', color: '#d8e4dc', wordWrap: { width: 760 }, lineSpacing: 12 }).setDepth(3);
-    const progress = this.add.rectangle(-210, 222, 730 * (this.index + 1) / prologueCards.length, 3, 0xe6c36d).setOrigin(0, .5);
-    const cue = localizedText(this, 555, 245, `${t('replay')}  ${this.index + 1}/${prologueCards.length}`, { fontSize: '16px', color: '#92bdb2', letterSpacing: 2 }).setOrigin(1).setDepth(3);
-    this.card.add([panel, portrait, nameplate, speaker, kicker, title, body, cue, progress]);
-    this.card.setAlpha(0).setY(HEIGHT / 2 + 34);
-    portrait.setX(-500).setAlpha(0);
-    this.tweens.add({ targets: this.card, alpha: 1, y: HEIGHT / 2, duration: 360, ease: 'Cubic.Out' });
-    this.tweens.add({ targets: portrait, x: -390, alpha: 1, duration: 560, ease: 'Back.Out' });
+    const kicker = localizedText(this, textX, 382, this.cardCopy('Kicker'), { fontSize: '18px', color: '#c4b49a', letterSpacing: 2 });
+    const title = localizedText(this, textX, 418, this.cardCopy('Title'), {
+      fontFamily: TITLE_FONT, fontSize: '42px', color: '#eee8dc', wordWrap: { width: 752 },
+    });
+    const speaker = localizedText(this, textX, 490, speakerName, { fontSize: '21px', color: '#d3bd96' });
+    const dialogue = this.cardCopy('Body');
+    const pause = dialogue.includes('。') ? '。' : '？';
+    const body = localizedText(this, textX, 532, wrapCjkText(dialogue.replace(pause, `${pause}\n`).trim(), 22), {
+      fontSize: '32px', color: '#eeeae2', wordWrap: { width: 752 }, lineSpacing: 10,
+      shadow: { offsetX: 0, offsetY: 2, color: '#080b10', blur: 4, fill: true },
+    });
+    const progress = this.add.graphics();
+    for (let i = 0; i < prologueCards.length; i++) {
+      progress.fillStyle(i <= this.index ? 0xc8b18b : 0x4b4b4a);
+      progress.fillRect(textX + i * 37, 717, 27, 2);
+    }
+    const cue = localizedText(this, textX + 752, 705, `${t('replay')}  ${this.index + 1}/${prologueCards.length}`, {
+      fontSize: '16px', color: '#aaa69e', letterSpacing: 1,
+    }).setOrigin(1, 0);
+    this.card.add([props, portrait, kicker, title, speaker, body, progress, cue]);
+    this.card.setY(0);
+    if (this.reducedMotion) {
+      this.card.setAlpha(1);
+      props.setY(248).setAngle(isMentor ? -3 : 3);
+    } else {
+      this.card.setAlpha(0);
+      portrait.setX(portraitX + direction * 24).setAlpha(0);
+      this.tweens.add({ targets: this.card, alpha: 1, duration: 360, ease: 'Cubic.Out' });
+      this.tweens.add({ targets: portrait, x: portraitX, alpha: 1, duration: 560, ease: 'Sine.Out' });
+      this.tweens.add({ targets: props, y: 248, angle: isMentor ? -3 : 3, duration: 680, ease: 'Cubic.Out' });
+    }
     this.playCard();
+  }
+
+  private createProps(x: number, y: number): Phaser.GameObjects.Container {
+    const props = this.add.container(x, y).setAngle(this.index === 3 ? 7 : -7);
+    const paper = this.add.graphics();
+    paper.fillStyle(0x000000, 0.32);
+    paper.fillRect(-179, -85, 370, 196);
+    paper.fillStyle(0x95816a);
+    paper.fillRect(-190, -104, 370, 196);
+    paper.fillStyle(0xd2c7b0);
+    paper.fillRect(-178, -100, 358, 190);
+    paper.lineStyle(1, 0x5b5347, 0.23);
+    for (let i = 0; i < 4; i++) paper.lineBetween(-148, 1 + i * 20, 130 - (i % 2) * 40, 1 + i * 20);
+    props.add(paper);
+    const labelStyle = { fontSize: '18px', color: '#544c40', letterSpacing: 2 };
+    if (this.index < 2) {
+      props.add(localizedText(this, -146, -74, t('prologueInvitation'), { ...labelStyle, fontSize: '27px', fontFamily: TITLE_FONT }));
+      props.add(localizedText(this, -146, 58, 'CCAC', { ...labelStyle, fontFamily: 'Georgia, serif', fontSize: '16px' }));
+      if (this.index === 1) {
+        const pen = this.add.graphics();
+        pen.fillStyle(0x111820);
+        pen.fillRoundedRect(118, -83, 12, 154, 4);
+        pen.fillStyle(0xbca77f);
+        pen.fillRect(118, -59, 12, 5);
+        pen.fillTriangle(118, 71, 130, 71, 124, 86);
+        pen.lineStyle(2, 0xbca77f);
+        pen.lineBetween(125, -80, 125, -28);
+        props.add(pen);
+      }
+    } else if (this.index === 2) {
+      const badge = this.add.graphics();
+      badge.lineStyle(7, 0x343b3f);
+      badge.beginPath().moveTo(-90, -106).lineTo(0, -50).lineTo(90, -106).strokePath();
+      badge.fillStyle(0x212a30);
+      badge.fillRoundedRect(-128, -54, 256, 150, 6);
+      badge.fillStyle(0xe5ddca);
+      badge.fillRoundedRect(-121, -47, 242, 136, 3);
+      badge.fillStyle(0xa99773);
+      badge.fillRect(-16, -46, 32, 5);
+      props.add(badge);
+      props.add(localizedText(this, -98, -30, t('prologueBadge'), labelStyle));
+      props.add(localizedText(this, -98, 5, wrapCjkText(getPlayerName(), 8), { fontSize: '22px', color: '#292e31', wordWrap: { width: 196 } }));
+      props.add(localizedText(this, 98, 64, t('prologueIntern'), { fontSize: '15px', color: '#625c50' }).setOrigin(1, 0));
+    } else {
+      props.add(localizedText(this, -146, -77, t('prologueFile'), { ...labelStyle, fontSize: '27px', fontFamily: TITLE_FONT }));
+      props.add(localizedText(this, -146, -36, t('prologueApproval'), labelStyle));
+      const stamp = this.add.container(74, 32).setAngle(-8);
+      stamp.add(this.add.rectangle(0, 0, 150, 67).setStrokeStyle(2, 0x974f40, 0.8));
+      stamp.add(localizedText(this, 0, 0, t('prologueDays'), { fontSize: '34px', color: '#914d3e', fontFamily: TITLE_FONT }).setOrigin(0.5));
+      props.add(stamp);
+    }
+    return props;
   }
 
   private cardCopy(kind: 'Kicker' | 'Title' | 'Body'): string {
@@ -96,17 +221,17 @@ export class IntroScene extends Phaser.Scene {
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', '序幕控制');
     Object.assign(controls.style, {
-      position: 'fixed', bottom: 'max(12px, env(safe-area-inset-bottom))', left: '50%',
-      transform: 'translateX(-50%)', zIndex: '1000', display: 'flex', flexWrap: 'wrap',
-      justifyContent: 'center', gap: '8px', width: 'max-content', maxWidth: '96vw',
+      position: 'fixed', bottom: 'max(8px, env(safe-area-inset-bottom))', left: '50%',
+      transform: 'translateX(-50%)', zIndex: '1000', display: 'flex', flexWrap: 'nowrap',
+      justifyContent: 'center', gap: '6px', width: 'min(880px, 96vw)', maxWidth: '96vw',
     });
     const button = (label: string, action: () => void) => {
       const element = document.createElement('button');
       element.type = 'button';
       element.textContent = label;
       Object.assign(element.style, {
-        minWidth: '100px', minHeight: '48px', padding: '10px 16px', font: 'bold 16px sans-serif',
-        color: '#fff0cf', background: '#102631', border: '2px solid #deb86a', borderRadius: '8px',
+        flex: '0 0 auto', minWidth: '84px', minHeight: '44px', padding: '5px 10px', font: '500 14px sans-serif', lineHeight: '18px',
+        color: '#e7e0d3', background: '#14171b', border: '1px solid #756b5b', borderRadius: '3px',
         cursor: 'pointer', touchAction: 'manipulation',
       });
       element.addEventListener('click', action);
@@ -126,6 +251,7 @@ export class IntroScene extends Phaser.Scene {
       // Invoke speak synchronously inside the gesture; do not wait for voiceschanged.
       this.playCard();
     });
+    Object.assign(voice.style, { flex: '1 1 360px', minWidth: '0', overflowWrap: 'anywhere' });
     const updateVoiceStatus = () => {
       if (!supported) return;
       const cast = selectPrologueVoices(window.speechSynthesis.getVoices());
@@ -187,12 +313,15 @@ export class IntroScene extends Phaser.Scene {
     }
     this.advancing = true;
     this.tweens.killTweensOf(this.card);
-    this.tweens.add({ targets: this.card, alpha: 0, y: HEIGHT / 2 - 26, duration: 220, onComplete: () => {
+    const showNextCard = () => {
       if (this.transitioning) return;
       this.index += 1;
       this.advancing = false;
       this.showCard();
-    } });
+    };
+    // Keep the same transition guard and delay without depending on an animation.
+    if (this.reducedMotion) this.time.delayedCall(220, showNextCard);
+    else this.tweens.add({ targets: this.card, alpha: 0, y: -12, duration: 220, onComplete: showNextCard });
   }
 
   private beginWorld(): void {
@@ -204,7 +333,10 @@ export class IntroScene extends Phaser.Scene {
     if (this.controls) {
       this.controls.querySelectorAll('button').forEach(button => { button.disabled = true; });
     }
-    this.cameras.main.fade(460, 7, 16, 25, true);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('world'));
+    if (this.reducedMotion) this.time.delayedCall(460, () => this.scene.start('world'));
+    else {
+      this.cameras.main.fade(460, 7, 16, 25, true);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('world'));
+    }
   }
 }

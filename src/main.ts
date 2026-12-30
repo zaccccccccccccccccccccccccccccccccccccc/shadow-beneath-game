@@ -11,8 +11,13 @@ import { getLocale, setLocale, t } from './game/localization';
 import { installMusicAutoplay, isMusicEnabled, setMusicEnabled } from './game/music';
 import './styles.css';
 import './music-ui.css';
+import './gate-visual.css';
+import { mountGateVisual } from './visual-entry';
+
+const disposeGateVisual = mountGateVisual();
 
 function startGame(mode: 'game' | 'resume' | 'walk-lab' | 'gallery' = 'game'): void {
+  disposeGateVisual();
   new Phaser.Game({
     type: new URLSearchParams(location.search).get('renderer') === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
     loader: { imageLoadType: 'HTMLImageElement', timeout: 30000 },
@@ -73,6 +78,16 @@ function applyLocale(): void {
   }
   const musicLabel = document.getElementById('music-label');
   if (musicLabel) musicLabel.textContent = locale === 'zh-Hans' ? '背景音乐' : '背景音樂';
+  const gateCopy = locale === 'zh-Hans' ? {
+    'gate-story': '一份只用十八天通过的审批。\n一页不在案卷里的账。\n今晚，从你亲眼看见的开始。',
+    'gate-chapter-copy': '走访・聆听・把线索连起来', 'gate-footer-copy': '每一个选择，都应该有依据。',
+    'scene-link': '走进街角 ↗', 'gate-scene-caption': '雨停之前，还有一盏灯。',
+  } : {
+    'gate-story': '一份只用十八天通過的審批。\n一頁不在案卷裡的帳。\n今晚，從你親眼看見的開始。',
+    'gate-chapter-copy': '走訪・聆聽・把線索連起來', 'gate-footer-copy': '每一個選擇，都應該有依據。',
+    'scene-link': '走進街角 ↗', 'gate-scene-caption': '雨停之前，還有一盞燈。',
+  };
+  Object.entries(gateCopy).forEach(([id, copy]) => { const element = document.getElementById(id); if (element) element.textContent = copy; });
   if (retryLoading) retryLoading.textContent = locale === 'zh-Hans' ? '重新载入 · 保留存档' : '重新載入 · 保留存檔';
   if (compatibleRenderer) compatibleRenderer.textContent = locale === 'zh-Hans' ? '使用兼容显示模式' : '使用相容顯示模式';
   const touchHelp = document.getElementById('touch-help');
