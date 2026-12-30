@@ -33,7 +33,7 @@ import { spirits } from './spirits';
 import { getCompanionGrowthStage, getCompanionTrailPoint, type CompanionProgress } from './companion';
 import { getActTwoWorldPortals, readChapterOneCompanion } from './act-two-world';
 import { setMusicZone } from './music';
-import { addWaystoneSign } from './waystone-sign';
+import { addWaystoneSign, preloadTowers, routeStyle, hitsTower } from './waystone-sign';
 import { loadCompanionForms, applyCompanionForm } from './companion-art';
 import { wrapCjkText } from './text-layout';
 import { findUiHitTarget, toGamePoint, type UiHitTarget } from './ui-hit-test';
@@ -154,6 +154,7 @@ export class ActTwoScene extends Phaser.Scene {
   preload(): void {
     loadCompanionForms(this);
     this.load.maxParallelDownloads = 5;
+    preloadTowers(this);
     this.load.image('act2-campus', campusBackground);
     this.load.image('act2-mentor-world', rongJieWorld);
     this.load.image('act2-hq', hqBackground);
@@ -355,7 +356,7 @@ export class ActTwoScene extends Phaser.Scene {
       }
       return;
     }
-    const portal = portals.find((item) => item.from === this.region && Math.abs(point.x - item.x) <= item.width / 2 + 36 && Math.abs(point.y - item.y) <= item.height / 2 + 36);
+    const portal = portals.find((item) => item.from === this.region && (hitsTower(point,item.x,item.y) || (Math.abs(point.x - item.x) <= item.width / 2 + 36 && Math.abs(point.y - item.y) <= item.height / 2 + 36)));
     if (portal) { this.activatePortal(portal); return; }
     this.navigateTo(point.x, point.y);
   };
@@ -390,8 +391,8 @@ export class ActTwoScene extends Phaser.Scene {
     const layer = this.createOverlay('help');
     layer.add(localizedText(this, WIDTH / 2, 245, hans ? '调查提示 · 按线索一步步核实' : '調查提示 · 按線索一步步核實', { fontSize: '29px', color: '#fff0cf', fontStyle: 'bold' }).setOrigin(.5));
     const tips = hans
-      ? ['移动：WASD／方向键，或点击地面走过去。鼠标移动只改变朝向。', '调查：靠近当前发光目标后按 E／空格，或点右下角互动。选择对话问题会记录线索。', '传送：按 M 看校园、旧城茶馆、海边港口；首次到访要先走到发光传送碑。', '整理：按 L 查看已确认事实。每项线索按顺序开放；证据不足时保留待查，不直接定罪。']
-      : ['移動：WASD／方向鍵，或點擊地面前往。滑鼠移動只改變朝向。', '調查：靠近目前發光目標後按 E／空白鍵，或點右下角互動。選擇對話問題會記錄線索。', '傳送：按 M 查看校園、舊城茶館、海邊港口；首次到訪要先走到發光傳送碑。', '整理：按 L 查看已確認事實。每項線索按順序開放；證據不足時保留待查，不直接定罪。'];
+      ? ['移动：WASD／方向键，或点击地面走过去。鼠标移动只改变朝向。', '调查：靠近当前发光目标后按 E／空格，或点右下角互动。选择对话问题会记录线索。', '传送：按 M 看校园、旧城茶馆、海边港口；首次到访要先走到发光传送塔。', '整理：按 L 查看已确认事实。每项线索按顺序开放；证据不足时保留待查，不直接定罪。']
+      : ['移動：WASD／方向鍵，或點擊地面前往。滑鼠移動只改變朝向。', '調查：靠近目前發光目標後按 E／空白鍵，或點右下角互動。選擇對話問題會記錄線索。', '傳送：按 M 查看校園、舊城茶館、海邊港口；首次到訪要先走到發光傳送塔。', '整理：按 L 查看已確認事實。每項線索按順序開放；證據不足時保留待查，不直接定罪。'];
     tips.forEach((tip, index) => layer.add(localizedText(this, 430, 330 + index * 70, wrapCjkText(`${index + 1}. ${tip}`, 42), { fontSize: '18px', color: '#d8e4dc', lineSpacing: 8 })));
     this.addUiButton(layer, WIDTH / 2, 660, 240, hans ? '知道了' : '知道了', () => this.closeOverlay());
     this.setOverlayAction(() => this.closeOverlay());
@@ -529,11 +530,15 @@ export class ActTwoScene extends Phaser.Scene {
     const marker = this.add.container(portal.x, portal.y).setDepth(getFeetDepth(portal.y) + .02);
     marker.setData('worldDepth', getFeetDepth(portal.y) + .02);
     const ring = this.add.ellipse(0, 1, 120, 42, available ? 0x68c4aa : 0x66747a, .22).setStrokeStyle(3, available ? 0xe9c66f : 0x738186, .9);
-    const slab = this.add.rectangle(0, -34, 46, 78, 0x1a3942, .98).setStrokeStyle(3, available ? 0xe9c66f : 0x7c898d);
-    const rune = this.add.text(0, -37, '碑', { fontFamily: 'Noto Sans TC, Noto Sans SC, sans-serif', fontSize: '22px', color: available ? '#f5d882' : '#a4adae', fontStyle: 'bold' }).setOrigin(.5);
-    const label = this.add.text(0, -94, `${copy().regionNames[portal.to]} ${available ? '· 可通行' : '· 未解锁'}`, { fontFamily: 'Noto Sans TC, Noto Sans SC, sans-serif', fontSize: '15px', color: '#fff0cf', backgroundColor: '#102631e8', padding: { x: 8, y: 5 } }).setOrigin(.5);
-    marker.add([ring, slab, rune, label]);
+    const tower=this.add.image(0,10,'tower-'+routeStyle(this.region,portal.to)).setOrigin(.5,1).setDisplaySize(136,136);
+    if(!available)tower.setTint(0x687681);
+    const label=this.add.text(0,29,'→ '+t(districtMaps[portal.to].label)+' · '+t(available?'portalReady':'portalLocked'),{
+      fontFamily:'Noto Sans TC, Noto Sans SC, sans-serif',fontSize:'18px',color:'#fff0cf',backgroundColor:'#102631ee',padding:{x:8,y:5}
+    }).setOrigin(.5);
+    marker.add([ring,tower,label]);
     addWaystoneSign(this, marker, t(districtMaps[portal.to].label));
+    marker.x = Phaser.Math.Clamp(marker.x,116,DISTRICT_WIDTH-116);
+    marker.y = Phaser.Math.Clamp(marker.y,127,DISTRICT_HEIGHT-78);
     if (available && portal.to !== this.region) this.tweens.add({ targets: ring, alpha: { from: .35, to: .85 }, scaleX: { from: .93, to: 1.05 }, duration: 900, yoyo: true, repeat: -1 });
     this.worldLayer.add(marker);
   }
@@ -818,7 +823,7 @@ export class ActTwoScene extends Phaser.Scene {
       const active = region === this.region;
       graph.fillStyle(active ? 0xffdf82 : visited ? 0x9ad1b5 : 0x6e7e82, 1).fillCircle(pos.x, pos.y, active ? 17 : 13);
       layer.add(localizedText(this, pos.x + 19, pos.y - 10, c.regionNames[region], { fontSize: '16px', color: '#fff0cf', backgroundColor: '#102631dd', padding: { x: 7, y: 4 } }));
-      const label = active ? (hans ? '当前位置' : '目前位置') : visited ? (hans ? '已到访 · 需步行' : '已到訪 · 需步行') : unlocked ? (hans ? '步行至传送碑' : '步行至傳送碑') : (hans ? '调查后开放' : '調查後開放');
+      const label = active ? (hans ? '当前位置' : '目前位置') : visited ? (hans ? '已到访 · 需步行' : '已到訪 · 需步行') : unlocked ? (hans ? '步行至传送塔' : '步行至傳送塔') : (hans ? '调查后开放' : '調查後開放');
       destinations.push(`${active ? '●' : visited ? '●' : '○'} ${c.regionNames[region]} · ${label}`);
     });
     layer.add(graph);
@@ -827,7 +832,7 @@ export class ActTwoScene extends Phaser.Scene {
       const ready = canTravelActTwoRegion(this.state, portal.to, [...this.visited]);
       return `→ ${c.regionNames[portal.to]} · ${ready ? (hans ? '可步行前往' : '可步行前往') : (hans ? '完成当前调查后开放' : '完成目前調查後開放')}`;
     });
-    layer.add(localizedText(this, 1050, 666, [hans ? '本区传送碑去向' : '本區傳送碑去向', ...currentDestinations, '', ...destinations].join('\n'), {
+    layer.add(localizedText(this, 1050, 666, [hans ? '本区传送塔去向' : '本區傳送塔去向', ...currentDestinations, '', ...destinations].join('\n'), {
       fontSize: '17px', color: '#fff0cf', backgroundColor: '#102631f2', padding: { x: 18, y: 14 }, lineSpacing: 9,
     }));
     this.addUiButton(layer, WIDTH / 2, 830, 250, hans ? '关闭地图' : '關閉地圖', () => this.closeOverlay());
@@ -841,9 +846,9 @@ export class ActTwoScene extends Phaser.Scene {
       const px = mapX + overview.x / 360 * mapW;
       const py = mapY + overview.y / 430 * mapH;
       if (Phaser.Math.Distance.Between(x, y, px, py) > (this.touchLayout ? 58 : 34)) continue;
-      if (region === this.region) this.showToast(getLocale() === 'zh-Hans' ? '此地图只显示位置；请沿路步行到传送碑。' : '此地圖只顯示位置；請沿路步行到傳送碑。');
+      if (region === this.region) this.showToast(getLocale() === 'zh-Hans' ? '此地图只显示位置；请沿路步行到传送塔。' : '此地圖只顯示位置；請沿路步行到傳送塔。');
       else if (!this.visited.has(region) && !canTravelActTwoRegion(this.state, region, [...this.visited])) this.showToast(copy().locked.replace('{place}', copy().regionNames[region]));
-      else this.showToast(getLocale() === 'zh-Hans' ? '不会从地图直接传送；请走到对应传送碑并按 E。' : '不會從地圖直接傳送；請走到對應傳送碑並按 E。');
+      else this.showToast(getLocale() === 'zh-Hans' ? '不会从地图直接传送；请走到对应传送塔并按 E。' : '不會從地圖直接傳送；請走到對應傳送塔並按 E。');
       return;
     }
     if (Math.abs(y - 830) <= (this.touchLayout ? 48 : 36) && Math.abs(x - WIDTH / 2) <= 140) this.closeOverlay();
@@ -892,8 +897,8 @@ export class ActTwoScene extends Phaser.Scene {
       const next = this.createOverlay('dialogue');
       next.add(localizedText(this, 800, 285, hans ? '第三幕 · 礼物的边界（筹备中）' : '第三幕 · 禮物的邊界（籌備中）', { fontSize: '30px', color: '#ffe0a0' }).setOrigin(.5));
       next.add(localizedText(this, 800, 440, wrapCjkText(hans
-        ? '旧城的地产商带来一份礼物，声称只是朋友间的人情。接下来的调查将沿原有街区与传送碑，核对送礼时点、审批往来与真实目的。貔貅提醒你：守住边界。此处为剧情预告，第三幕调查尚未开放。'
-        : '舊城的地產商帶來一份禮物，聲稱只是朋友間的人情。接下來的調查將沿原有街區與傳送碑，核對送禮時點、審批往來與真實目的。貔貅提醒你：守住邊界。此處為劇情預告，第三幕調查尚未開放。', 35), { fontSize: '23px', color: '#e0e9df', lineSpacing: 12 }).setOrigin(.5));
+        ? '旧城的地产商带来一份礼物，声称只是朋友间的人情。接下来的调查将沿原有街区与传送塔，核对送礼时点、审批往来与真实目的。貔貅提醒你：守住边界。此处为剧情预告，第三幕调查尚未开放。'
+        : '舊城的地產商帶來一份禮物，聲稱只是朋友間的人情。接下來的調查將沿原有街區與傳送塔，核對送禮時點、審批往來與真實目的。貔貅提醒你：守住邊界。此處為劇情預告，第三幕調查尚未開放。', 35), { fontSize: '23px', color: '#e0e9df', lineSpacing: 12 }).setOrigin(.5));
       this.addUiButton(next, 800, 675, 300, c.back, () => this.closeOverlay());
     });
     this.setOverlayAction(() => { this.closeOverlay(); this.scene.start('world'); });

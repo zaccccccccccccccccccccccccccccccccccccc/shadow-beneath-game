@@ -48,7 +48,7 @@ import { wrapCjkText } from './text-layout';
 import { hitsButton, toGamePoint } from './ui-hit-test';
 import { claimSnack, feedCompanion, getCompanionGrowthStage, getCompanionTrailPoint, type CompanionProgress, type TrailPoint } from './companion';
 import { setMusicZone } from './music';
-import { addWaystoneSign } from './waystone-sign';
+import { addWaystoneSign, preloadTowers, routeStyle, hitsTower } from './waystone-sign';
 import { getDashedRouteSegments, getPathArrowAngle, getReachableRouteTarget, remainingHints } from './help-navigation';
 import { canOccupyWorldPosition, isWorldSegmentClear, getOcclusion, findWorldPath, getFeetDepth, getWallFrontDepth, getWallOcclusionAlpha, isMapBoundary, moveAlongWalkableAxes } from './world-geometry';
 import {
@@ -197,7 +197,7 @@ export class WorldScene extends Phaser.Scene {
   private areaActors: Phaser.GameObjects.Container[] = [];
   private wallFronts: Phaser.GameObjects.Image[] = [];
   private roofFronts: Array<{image:Phaser.GameObjects.Image}> = [];
-  private portalMarkers: Array<{ portal: WorldPortal; glow: Phaser.GameObjects.Ellipse; slab: Phaser.GameObjects.Rectangle; inset: Phaser.GameObjects.Rectangle; rune: Phaser.GameObjects.Text; label: Phaser.GameObjects.Text }> = [];
+  private portalMarkers: Array<{ portal: WorldPortal; glow: Phaser.GameObjects.Ellipse; tower: Phaser.GameObjects.Image; available: boolean; label: Phaser.GameObjects.Text }> = [];
   private actorSprite!: Phaser.GameObjects.Sprite;
   private facing: Facing = 'back';
   private walking = false;
@@ -381,6 +381,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.image('world-baize-reward', baizeRewardArt);
     this.load.image('world-overview', mapOverview);
     this.load.spritesheet('npc-atlas', npcAtlas, { frameWidth: NPC_CELL, frameHeight: NPC_CELL });
+    preloadTowers(this);
     this.load.image('rong-jie-world', rongJieWorld);
     this.load.spritesheet('rong-jie-expressions', rongJieExpressions, { frameWidth: 724, frameHeight: 724 });
     this.load.spritesheet('protagonist-expressions', protagonistExpressions, { frameWidth: 724, frameHeight: 724 });
@@ -631,24 +632,20 @@ export class WorldScene extends Phaser.Scene {
   private addPortal(portal: WorldPortal): void {
     const marker = this.add.container(portal.x + portal.width / 2, portal.y + portal.height / 2);
     const unlocked = this.portalUnlocked(portal);
-    const horizontal = portal.width > portal.height;
-    const width = horizontal ? Math.min(148, portal.width - 16) : 82;
-    const height = horizontal ? 78 : Math.min(144, portal.height - 20);
-    const glow = this.add.ellipse(0, 0, width + 38, height + 26, unlocked ? 0xe5bb60 : 0x64737a, 0.18);
-    const base = this.add.rectangle(0, height * 0.38, width + 18, 20, 0x34444a, 0.98).setStrokeStyle(2, 0xbda878, 0.9);
-    const slab = this.add.rectangle(0, -3, width, height, unlocked ? 0x65706b : 0x535e63, 0.98).setStrokeStyle(4, unlocked ? 0xe0c57c : 0x8a9698, 0.95);
-    const inset = this.add.rectangle(0, -3, width - 14, height - 14, 0x223b41, 0.96).setStrokeStyle(2, unlocked ? 0xf1d47f : 0x899394, 0.9);
-    const rune = localizedText(this, 0, -height * 0.23, t('waystoneGlyph'), { fontSize: '28px', color: unlocked ? '#ffdf83' : '#aab4b1', fontStyle: 'bold' }).setOrigin(0.5);
-    const label = localizedText(this, 0, height * 0.7 + 18, `${t(districtMaps[portal.target].label)} · ${t(unlocked ? 'portalReady' : 'portalLocked')}`, {
-      fontSize: '15px', color: '#fff0bd', align: 'center', fontStyle: 'bold',
-      backgroundColor: '#102631e8', padding: { x: 10, y: 5 },
-    }).setOrigin(0.5);
-    marker.add([
-      glow, base, slab, inset, rune, label,
-    ]);
-    addWaystoneSign(this, marker, t(districtMaps[portal.target].label));
+    const style = routeStyle(this.area,portal.target);
+    const glow = this.add.ellipse(0, 1, 118, 32, unlocked ? 0xffcd69 : 0x64737a, .24);
+    const tower = this.add.image(0, 12, 'tower-'+style).setOrigin(.5,1).setDisplaySize(136,136);
+    if(!unlocked) tower.setTint(0x687681);
+    const label = localizedText(this,0,29,this.routeCaption(portal,unlocked), {
+      fontSize:'18px', color:unlocked?'#ffdf92':'#d2dcdd', align:'center',fontStyle:'bold',
+      backgroundColor:'#081d27f5',padding:{x:11,y:5},
+    }).setOrigin(.5);
+    marker.add([glow,tower,label]);
+    addWaystoneSign(this,marker,t(districtMaps[portal.target].label));
+    marker.x = Phaser.Math.Clamp(marker.x,116,DISTRICT_WIDTH-116);
+    marker.y = Phaser.Math.Clamp(marker.y,127,DISTRICT_HEIGHT-78);
     this.mapLayer.add(marker);
-    this.portalMarkers.push({ portal, glow, slab, inset, rune, label });
+    this.portalMarkers.push({portal,glow,tower,label,available:unlocked});
     this.tweens.add({ targets: glow, alpha: 0.06, scale: 1.12, yoyo: true, repeat: -1, duration: 1150, ease: 'Sine.InOut' });
   }
 
@@ -808,7 +805,7 @@ export class WorldScene extends Phaser.Scene {
 
     const directActor = worldInteractions.find(npc => npc.region === this.area && Math.abs(point.x - npc.x) <= (npc.id === 'case-file' ? 35 : 55) && point.y >= npc.y - (npc.id === 'case-file' ? 72 : NPC_DISPLAY_SIZE) && point.y <= npc.y + 12);
     if (directActor) { this.activateInteraction(directActor); return; }
-    const directPortal = districtMaps[this.area].portals.find(p => point.x >= p.x - 30 && point.x <= p.x + p.width + 30 && point.y >= p.y - 45 && point.y <= p.y + p.height + 45);
+    const directPortal = districtMaps[this.area].portals.find(p => hitsTower(point,p.x+p.width/2,p.y+p.height/2) || (point.x >= p.x - 30 && point.x <= p.x + p.width + 30 && point.y >= p.y - 45 && point.y <= p.y + p.height + 45));
     if (directPortal) {
       if (!this.portalUnlocked(directPortal)) { this.showToast(this.lockMessage(directPortal)); return; }
       const px = directPortal.x + directPortal.width / 2, py = directPortal.y + directPortal.height / 2;
@@ -836,7 +833,7 @@ export class WorldScene extends Phaser.Scene {
       .sort((a, b) => Phaser.Math.Distance.Between(point.x, point.y, a.x, a.y - 70) - Phaser.Math.Distance.Between(point.x, point.y, b.x, b.y - 70))[0];
     if (clickedInteraction) { this.activateInteraction(clickedInteraction); return; }
 
-    const portal = districtMaps[this.area].portals.find((item) => point.x >= item.x - 30 && point.x <= item.x + item.width + 30 && point.y >= item.y - 45 && point.y <= item.y + item.height + 45);
+    const portal = districtMaps[this.area].portals.find((item) => hitsTower(point,item.x+item.width/2,item.y+item.height/2) || (point.x >= item.x - 30 && point.x <= item.x + item.width + 30 && point.y >= item.y - 45 && point.y <= item.y + item.height + 45));
     if (portal) {
       if (!this.portalUnlocked(portal)) { this.showToast(this.lockMessage(portal)); return; }
       const px = portal.x + portal.width / 2; const py = portal.y + portal.height / 2;
@@ -1310,16 +1307,19 @@ export class WorldScene extends Phaser.Scene {
     this.portalGuide.setText([t('portalDestinationList'), ...rows].join('\n'));
   }
 
+  private routeCaption(portal:WorldPortal,available:boolean):string {
+    return '→ '+t(districtMaps[portal.target].label)+' · '+t(available?'portalReady':'portalLocked');
+  }
+
   private updatePortalMarkers(): void {
-    for (const { portal, glow, slab, inset, rune, label } of this.portalMarkers) {
-      const available = this.portalUnlocked(portal);
-      glow.setFillStyle(available ? 0xe5bb60 : 0x64737a, 0.18);
-      slab.setFillStyle(available ? 0x65706b : 0x535e63, 0.98)
-        .setStrokeStyle(4, available ? 0xe0c57c : 0x8a9698, 0.95);
-      inset.setStrokeStyle(2, available ? 0xf1d47f : 0x899394, 0.9);
-      rune.setColor(available ? '#ffdf83' : '#aab4b1');
-      label.setText(`${t(districtMaps[portal.target].label)} · ${t(available ? 'portalReady' : 'portalLocked')}`)
-        .setColor(available ? '#fff0bd' : '#aab4b1');
+    for(const marker of this.portalMarkers){
+      const available=this.portalUnlocked(marker.portal);
+      if(available===marker.available) continue;
+      marker.available=available;
+      marker.glow.setFillStyle(available?0xffcd69:0x64737a,.24);
+      if(available) marker.tower.clearTint();
+      else marker.tower.setTint(0x687681);
+      marker.label.setText(this.routeCaption(marker.portal,available)).setColor(available?'#ffdf92':'#d2dcdd');
     }
   }
 
@@ -1711,7 +1711,7 @@ export class WorldScene extends Phaser.Scene {
     this.objectiveScroll = 0;
     this.objectiveSignature = '';
     this.updateObjectives(true);
-    this.showToast('第二幕開始 · 你仍在原地。沿街區傳送碑步行前往校園，夥伴會繼續同行。');
+    this.showToast('第二幕開始 · 你仍在原地。沿街區傳送塔步行前往校園，夥伴會繼續同行。');
     this.saveWorldCheckpoint();
   }
 
