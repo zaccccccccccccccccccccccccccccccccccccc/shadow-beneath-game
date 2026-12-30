@@ -52,3 +52,19 @@
 .house .cabinet button:not([aria-pressed=true]){background:#40281b}
 .house .cabinet button[aria-pressed=true] span{display:none}
 @media(max-width:680px){#profile-gate .gate-world #house-entry{bottom:17%;right:7%}}
+#profile-gate{background:#05161c url('./assets/visual/doorway.webp') 66% 40% /cover no-repeat}
+#profile-gate:before{background:linear-gradient(90deg,#03151bef 0%,#03151bbd 27%,transparent 66%),linear-gradient(0deg,#04151aed,transparent 40%,#02151b55);position:fixed;inset:0;pointer-events:none}
+#profile-gate .gate-masthead{background:#04151b77}
+#profile-gate .gate-world{margin:0;position:relative}
+#profile-gate .gate-scene[hidden],#profile-gate #mentor-door[hidden]{display:none}
+#profile-gate #mentor-door{position:absolute;inset:16% 13% 31% 25%;width:auto;background:transparent;border:0;box-shadow:none;padding:0;display:flex;justify-content:center;align-items:flex-end;margin:0}
+#mentor-door span{font-size:14px;line-height:1.7;letter-spacing:.09em;padding:9px 17px;background:#0e1b1ceb;color:#ffe1a8;border:1px solid #ecc580;box-shadow:0 3px 18px #130b08bb}
+#mentor-door span:before{content:'✦  '}
+#mentor-door:hover span{background:#683921}
+#profile-gate .gate-world #turn-house,#profile-gate .gate-world #house-entry{position:absolute;bottom:10%;right:4%;margin:0;width:auto;color:#fae7bd;background:#122722ef;border:1px solid #d0a65f;padding:10px 16px;font-size:14px;min-height:44px;transform:none}
+#profile-gate .gate-world #turn-house{right:auto;left:10%;z-index:5}
+#profile-gate .gate-world figcaption{left:10%;right:4%;background:#061b1ec9;padding-inline:14px}
+.gate-scene-coordinate{display:none}
+.threshold-shot{position:fixed;inset:0;pointer-events:none;z-index:800;background:#110d09 url('./assets/visual/doorway.webp') 70% center/cover;transform-origin:62% 44%;animation:walk-in 1.45s both}
+@keyframes walk-in{0%{transform:scale(1)}70%{transform:scale(1.65);filter:brightness(1.35)}100%{transform:scale(2);opacity:0}}
+@media(max-width:680px){#profile-gate{background:#061820}#profile-gate .gate-world{background:url('./assets/visual/doorway.webp') 80% 38%/cover;margin:0 -20px;height:310px}#profile-gate .gate-world figcaption{left:0;right:0}#profile-gate .gate-world #turn-house{left:4%}#profile-gate .gate-world #turn-house,#profile-gate .gate-world #house-entry{bottom:18%}#profile-gate #mentor-door{inset:5% 6% 36% 6%}}

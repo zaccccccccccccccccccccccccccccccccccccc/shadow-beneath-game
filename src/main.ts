@@ -17,6 +17,26 @@ document.getElementById('house-entry')?.addEventListener('click',()=>visitHouse(
 import { mountGateVisual } from './visual-entry';
 
 const disposeGateVisual = mountGateVisual();
+const facade=document.getElementById('gate-scene')!;
+const turnHouse=document.getElementById('turn-house')!;
+const knock=document.getElementById('mentor-door')!;
+let indoors=false;
+function streetLabels(){
+  const cn=getLocale()==='zh-Hans';
+  turnHouse.textContent=facade.hidden?(cn?'转动街屋':'轉動街屋'):(cn?'回到门口':'回到門口');
+  knock.querySelector('span')!.textContent=indoors?(cn?'蓉姐　「先把伞放门边。带笔了吗？」':'蓉姐　「先把傘放門邊。帶筆了嗎？」'):(cn?'敲门 · 蓉姐':'敲門 · 蓉姐');
+}
+turnHouse.onclick=()=>{
+  facade.hidden=!facade.hidden;
+  knock.hidden=!facade.hidden;
+  turnHouse.setAttribute('aria-pressed',String(!facade.hidden));
+  streetLabels();
+};
+knock.onclick=()=>{
+  indoors=!indoors;
+  knock.classList.toggle('answer',indoors);
+  streetLabels();
+};
 
 function startGame(mode: 'game' | 'resume' | 'walk-lab' | 'gallery' = 'game'): void {
   disposeGateVisual();
@@ -62,6 +82,7 @@ const localeFields: Array<[string, Parameters<typeof t>[0]]> = [
 ];
 function applyLocale(): void {
   const locale = getLocale();
+  streetLabels();
   const house = document.getElementById('house-entry');
   if(house) house.textContent = locale === 'zh-Hans' ? '街屋 · 六灵馆' : '街屋 · 六靈館';
   document.documentElement.lang = locale;
@@ -163,6 +184,15 @@ window.setInterval(() => {
 const begin = (resume = false) => {
   if (gameStarted) return;
   gameStarted = true;
+  if (!resume && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const shot=document.createElement('div');
+    shot.className='threshold-shot';
+    shot.setAttribute('aria-hidden','true');
+    document.body.append(shot);
+    const end=()=>shot.remove();
+    shot.onanimationend=end;
+    window.setTimeout(end,1600);
+  }
   document.body.dataset.gameUi = 'loading';
   lastLoadProgressAt = Date.now();
   if (loadingOverlay) loadingOverlay.dataset.visible = 'true';

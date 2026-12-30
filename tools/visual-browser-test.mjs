@@ -221,6 +221,7 @@ async function openGate(page, { query = '', ready = true } = {}) {
   await page.locator('#start-game:not([disabled])').waitFor({ state: 'attached', timeout: 30000 });
   if (await page.locator('#continue-portrait').isVisible()) await page.locator('#continue-portrait').click();
   if (ready) {
+    if(await page.locator('#gate-scene').isHidden()) await page.click('#turn-house');
     await page.locator('#gate-scene').scrollIntoViewIfNeeded();
     await page.locator('#gate-scene[data-ready=true]').waitFor({ timeout: 30000 });
   }
@@ -492,6 +493,7 @@ async function fullSuite() {
   });
   await runCase('WebGL-unavailable gate fallback does not block original start', { blockWebGL: true }, async page => {
     await openGate(page, { ready: false });
+    if(await page.locator('#gate-scene').isHidden()) await page.click('#turn-house');
     await page.locator('#gate-scene').scrollIntoViewIfNeeded();
     await page.locator('#gate-scene[data-fallback=true]').waitFor({ timeout: 30000 });
     assert.equal(await page.locator('#gate-scene canvas').count(), 0);

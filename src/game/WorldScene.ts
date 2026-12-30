@@ -614,7 +614,7 @@ export class WorldScene extends Phaser.Scene {
       ]);
     } else {
       const sprite = item.id === 'mentor'
-        ? this.add.image(0, 0, 'rong-jie-world').setDisplaySize(119, NPC_DISPLAY_SIZE).setOrigin(0.5, 1)
+        ? this.add.image(0, 0, 'rong-jie-world').setDisplaySize(NPC_DISPLAY_SIZE * 2 / 3, NPC_DISPLAY_SIZE).setOrigin(0.5, 1)
         : this.add.image(0, 0, 'npc-atlas', item.atlasCell).setDisplaySize(NPC_DISPLAY_SIZE, NPC_DISPLAY_SIZE).setOrigin(0.5, 1);
       marker.add([this.add.ellipse(0, 9, 42, 13, 0x10171a, 0.42), sprite]);
     }

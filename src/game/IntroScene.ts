@@ -1,3 +1,7 @@
+import office from '../assets/visual/office.webp';
+import entrance from '../assets/visual/doorway.webp';
+import badgeArt from '../assets/visual/pass.webp';
+import fileArt from '../assets/visual/case.webp';
 import Phaser from 'phaser';
 import { isDialogueVoiceEnabled, setDialogueVoiceEnabled } from './dialogue-voice';
 import { trackSceneLoading, sceneAssetsFailed } from './scene-loading';
@@ -31,6 +35,10 @@ export class IntroScene extends Phaser.Scene {
   preload(): void {
     trackSceneLoading(this);
     this.load.image('intro-courtyard', tutorialBackground);
+    this.load.image('doorway',entrance);
+    this.load.image('office',office);
+    this.load.image('badge-art',badgeArt);
+    this.load.image('file-art',fileArt);
     this.load.spritesheet('intro-player-bust', protagonistBust, { frameWidth: 724, frameHeight: 724 });
     this.load.spritesheet('intro-mentor-bust', mentorBust, { frameWidth: 724, frameHeight: 724 });
   }
@@ -112,26 +120,45 @@ export class IntroScene extends Phaser.Scene {
     this.card.removeAll(true);
     const isMentor = item.actor === 'rong-jie';
     const speakerName = isMentor ? item.speaker : getPlayerName();
-    const frame = [0, 1, 1, 1, 2][this.index];
-    const player = this.add.image(1310, 763, 'intro-player-bust', isMentor ? (this.index === 4 ? 1 : 0) : frame)
-      .setFlipX(true).setOrigin(.5,1);
-    const mentor = this.add.image(290, 763, 'intro-mentor-bust', isMentor ? frame : this.index === 3 ? 2 : 1)
-      .setOrigin(.5,1);
-    const active = isMentor ? mentor : player;
-    const listener = isMentor ? player : mentor;
-    active.setDisplaySize(570,570);
-    listener.setDisplaySize(490,490).setTint(0x99abb5);
-    if(this.index===2){
-      const badge = this.add.container(800,380).setAngle(-5);
-      const tag = this.add.graphics();
-      tag.lineStyle(9,0x1c333b).lineBetween(-75,-192,0,-86).lineBetween(75,-192,0,-86);
-      tag.fillStyle(0x192d32).fillRoundedRect(-160,-89,320,178,12);
-      tag.fillStyle(0xf4e9d6).fillRoundedRect(-152,-81,304,162,8);
-      tag.fillStyle(0xb49a65).fillRoundedRect(-21,-85,42,10,4);
-      badge.add([tag,localizedText(this,0,-46,t('prologueBadge')+'  /  '+t('prologueIntern'),{fontSize:'24px',color:'#5a503c'}).setOrigin(.5),
-        localizedText(this,0,15,Array.from(getPlayerName()).slice(0,12).join(''),{fontSize:'20px',color:'#192d32'}).setOrigin(.5)]);
-      this.card.add(badge);
-      if(!this.reducedMotion)this.tweens.add({targets:badge,angle:4,duration:950,ease:'Sine.InOut',yoyo:true});
+    const shot = this.add.image(800,450,this.index===0?'doorway':'office').setDisplaySize(1600,900);
+    this.card.add(shot);
+    if (!this.reducedMotion){
+      const zoom = this.index === 0 ? 1.22 : 1.04;
+      this.tweens.add({targets:shot,scaleX:shot.scaleX*zoom,scaleY:shot.scaleY*zoom,
+        x:this.index===0?690:800,y:470,duration:this.index===0?4400:6600,ease:'Sine.InOut'});
+    }
+    if(this.index>=2 && this.index<=3){
+      const pass=this.index===2;
+      const file=this.add.container(800,395).setAngle(pass?-5:3);
+      const art=this.add.image(0,0,pass?'badge-art':'file-art').setDisplaySize(500,pass?373:520);
+      file.add(art);
+      const label=(x:number,y:number,copy:string,size:number,color='#432b1b')=>{
+        const line=localizedText(this,x,y,copy,{fontSize:size+'px',color,fontStyle:'bold'}).setOrigin(.5);
+        if(line.width>212)line.setScale(212/line.width);
+        file.add(line);
+      };
+      if(pass){
+        label(72,-53,t('prologueIntern')+' · '+t('prologueBadge'),18);
+        label(72,0,getPlayerName(),33);
+        label(72,61,'VISITOR   /   017',17);
+      }else{
+        label(-12,-121,t('prologueFile'),38);
+        label(-12,-60,t('prologueApproval'),24);
+        label(-12,-16,'04 / 03   →   04 / 21',21);
+        label(-12,114,getLocale()==='zh-Hans'?'收件日已有批文编号':'收件日已有批文編號',18,'#7b3723');
+        label(-12,49,t('prologueDays'),56,'#922e21');
+        const mark=this.add.graphics().lineStyle(3,0x922e21).strokeEllipse(-12,49,185,83);
+        file.add(mark);
+      }
+      this.card.add(file);
+      if(!this.reducedMotion)this.tweens.add({targets:file,y:362,angle:0,duration:650,ease:'Cubic.Out'});
+      else file.setY(362);
+    }
+    if(this.index===4){
+      shot.setTint(0x545660);
+      const mentor=this.add.image(310,745,'intro-mentor-bust',2).setDisplaySize(615,615).setOrigin(.5,1);
+      const player=this.add.image(1300,745,'intro-player-bust',1).setDisplaySize(555,555).setFlipX(true).setOrigin(.5,1);
+      this.card.add([mentor,player]);
     }
     const paper = this.add.graphics();
     paper.fillStyle(0x0a1419,.96).fillRoundedRect(60,591,1480,172,18);
@@ -142,28 +169,13 @@ export class IntroScene extends Phaser.Scene {
     });
     const cue = localizedText(this,1480,618,this.cardCopy('Kicker')+'    '+(this.index+1)+' / '+prologueCards.length,
       {fontSize:'20px',color:'#b2c3bd'}).setOrigin(1,0);
-    this.card.add([listener, active]);
-    if(this.index>=3){
-      const file = this.add.container(800,365).setAngle(-4);
-      const g = this.add.graphics();
-      g.fillStyle(0x080b0c,.52).fillRect(-184,-113,394,250);
-      g.fillStyle(0xbda078).fillRect(-198,-130,394,252);
-      g.fillStyle(0xeee2ca).fillRect(-183,-126,378,245);
-      g.lineStyle(1,0x625034,.4).lineBetween(-150,-22,163,-22);
-      const heading=localizedText(this,-149,-94,t('prologueFile'),{fontSize:'36px',color:'#3c3328',fontFamily:TITLE_FONT});
-      const label=localizedText(this,-149,3,t('prologueApproval'),{fontSize:'23px',color:'#534431'});
-      const days=localizedText(this,92,48,t('prologueDays'),{fontSize:'43px',color:'#933d30',fontStyle:'bold'}).setOrigin(.5);
-      g.lineStyle(3,0x933d30).strokeEllipse(92,48,161,74);
-      file.add([g,heading,label,days]);
-      this.card.add(file);
-      if(!this.reducedMotion)this.tweens.add({targets:file,angle:2,y:350,duration:760,ease:'Cubic.Out'});
-    }
+    
     this.card.add([paper,speaker,body,cue]);
     this.card.setAlpha(1).setY(0);
     if(!this.reducedMotion){
       this.card.setAlpha(0);
       this.tweens.add({targets:this.card,alpha:1,duration:240});
-      this.tweens.add({targets:active,y:{from:783,to:763},duration:520,ease:'Sine.Out'});
+
     }
     this.playCard();
   }
