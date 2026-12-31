@@ -513,7 +513,12 @@ export class WorldScene extends Phaser.Scene {
     // Keep the original top-right map, but reveal the actor/waystone when the
     // original world edge puts them behind that HUD. M remains available.
     const screenX = this.player.x - this.cameras.main.scrollX, screenY = this.player.y - this.cameras.main.scrollY;
-    const behindMini = screenX > WIDTH - 360 && screenY < 510;
+    const behindMini = (screenX > WIDTH - 390 && screenY < 530) ||
+      this.portalMarkers.some(({portal})=>{
+        const x=portal.x+portal.width/2-this.cameras.main.scrollX;
+        const y=portal.y+portal.height/2-this.cameras.main.scrollY;
+        return x>WIDTH-425 && x<WIDTH+100 && y>=-60 && y<465;
+      });
     for (const object of this.miniHudObjects) (object as Phaser.GameObjects.Image).setAlpha(behindMini ? .08 : 1);
     for (const object of this.objectiveHudObjects) (object as Phaser.GameObjects.Image).setAlpha(screenX < 525 && screenY < 535 ? .08 : 1);
   }

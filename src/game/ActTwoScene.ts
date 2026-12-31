@@ -227,7 +227,7 @@ export class ActTwoScene extends Phaser.Scene {
     this.player.setData('worldDepth', getFeetDepth(this.player.y));
     this.updateCompanion(delta);
     sortWorldObjectsByDepth(this.worldLayer.list, (object) => Number(object.getData('worldDepth') ?? 0));
-    this.player.setAlpha(getWallOcclusionAlpha(this.player.x, this.player.y, districtMaps[this.region].blockers, DISTRICT_WIDTH, DISTRICT_HEIGHT));
+    this.player.setAlpha(this.region === 'campus' ? 1 : getWallOcclusionAlpha(this.player.x, this.player.y, districtMaps[this.region].blockers, DISTRICT_WIDTH, DISTRICT_HEIGHT));
     this.updateProximity();
     this.updateLantern();
   }
