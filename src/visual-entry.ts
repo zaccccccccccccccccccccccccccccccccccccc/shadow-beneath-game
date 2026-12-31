@@ -14,6 +14,7 @@ export function mountGateVisual(): () => void {
       if (disposed || !host.isConnected) return;
       handle = mountCourtyard(host, {
         interactive: true,
+        onEnter:()=>document.getElementById('house-entry')?.click(),
         onReady: () => { host.dataset.ready = 'true'; },
         onError: () => { host.dataset.ready = 'false'; host.dataset.fallback = 'true'; },
       });

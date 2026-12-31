@@ -12,6 +12,19 @@ const lessons = [
 ];
 type RecordOfSpirit = {owned:boolean; fed:number; snacks:number};
 export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, feed?:(id:SpiritId)=>void){
+ if (!read) {
+   try {
+     const save = (key:string)=>JSON.parse(localStorage.getItem('under-shadow-'+key)||'{}') ?? {};
+     const fruits=save('species-fruits-v1');
+     const late=save('late-acts-v1');
+     const owned=[save('xiezhi-chapter1-claimed-v2')===true,save('act-two-v1').rewardClaimed,save('act-three-v1').rewardClaimed,...[4,5,6].map(i=>late[i]?.rewardClaimed)];
+     read=id=>{
+       const act=spirits.find(s=>s.id===id)!.unlockAct;
+       const record=fruits[id]??(act===1?save('xiezhi-v3'):{});
+       return {owned:!!owned[act-1],fed:Number(record.fed)||0,snacks:Number(record.snacks)||0};
+     };
+   }catch{ /* Private browsing can still display the catalogue. */ }
+ }
  const tr=(tc:string,sc:string)=>simple?sc:tc;
  const lang=simple?'hans':'hant';
  const dialog=document.createElement('dialog');
@@ -88,7 +101,8 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    });
    display(Math.max(0,current));
    action.textContent=progress?.owned?tr('查看與投餵','查看与投喂')+'  ↗':tr('第','第')+s.unlockAct+tr('幕領取','幕领取');
-   action.disabled=!progress?.owned;
+   if(progress?.owned && !feed) action.textContent=tr('已領取','已领取')+' · '+progress.fed+'/6';
+   action.disabled=!progress?.owned || !feed;
    action.onclick=()=>{dialog.close();feed?.(s.id)};
    const note=document.createElement('small');
    note.textContent=s.fruit[lang]+'　'+(progress?.owned?tr('已餵','已喂')+' '+progress.fed+'/6 · '+tr('持有','持有')+' '+progress.snacks:tr('成長預覽 · 投餵 3、6 顆進化','成长预览 · 投喂 3、6 颗进化'));

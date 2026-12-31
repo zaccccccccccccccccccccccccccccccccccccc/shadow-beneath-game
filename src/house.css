@@ -22,3 +22,15 @@
 .house .room:after{content:'‹　　　　　　　　　›';position:absolute;pointer-events:none;top:40%;color:#ffe0aa;font-size:24px;white-space:pre}
 @media(max-width:650px){.house .keeper{width:22vw}.house .room:after{font-size:16px}}
 .house nav{display:grid;grid-template-columns:repeat(6,1fr);background:#0c1b20}.house nav button{border:0;border-bottom:1px solid #bda67260;padding:4px 0;min-height:44px}.house nav button[aria-pressed=true]{box-shadow:inset 0 -3px #c49346}
+
+dialog.house{width:min(1180px,97vw);background:#21150f;border:2px ridge #ccac76}
+.house .room{background:linear-gradient(#040e1a26,transparent 70%,#190d0580),url('./assets/visual/room.webp') center 65%/cover;height:clamp(240px,54dvh,580px)}
+.house header,.house nav button{background:#21150f;color:#f4dbad}
+.house .plaque{background:linear-gradient(115deg,#392519,#1a110c)}
+.house .cabinet button[aria-pressed=true]{background:linear-gradient(#ffca6033,#492b12aa),radial-gradient(#fcd77585,transparent 68%);border:3px ridge #dfb675;box-shadow:0 14px #412712,0 21px 12px #130702aa}
+.house .cabinet img{filter:drop-shadow(0 8px 7px #1b0d08)}
+.house .keeper{width:min(27vw,295px)}
+.house .room:after{content:none}
+.house[open]{animation:inside .55s ease-out}
+@keyframes inside{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.house[open]{animation:none}}

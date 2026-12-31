@@ -48,7 +48,7 @@ export const districtMaps: Record<RegionId, DistrictMap> = {
   campus: {
     id: 'campus', label: 'districtCampus', spawn: { x: 1200, y: 1080 }, overview: { x: 200, y: 255 },
     portals: [
-      { x: 1110, y: 570, width: 180, height: 100, target: 'oldTown', spawn: { x: 1600, y: 680 } },
+      { x: 725, y: 756, width: 180, height: 100, target: 'oldTown', spawn: { x: 1600, y: 680 } },
       { x: 20, y: 700, width: 100, height: 190, target: 'harbor', spawn: { x: 2180, y: 800 } },
       { x: 2280, y: 700, width: 100, height: 190, target: 'hill', spawn: { x: 205, y: 800 }, unlock: 'accounts' },
     ],
@@ -107,13 +107,13 @@ export const worldInteractions: WorldInteraction[] = [
   { id: 'mentor', name: 'npcMentor', intro: 'mentorIntro', x: 820, y: 890, atlasCell: 1, region: 'hq', choices: [{ label: 'askHow', reply: 'mentorReply' }, { label: 'endTalk', reply: 'endTalk' }] },
   { id: 'supervisor', name: 'npcSupervisor', intro: 'supervisorIntro', x: 1390, y: 850, atlasCell: 0, region: 'hq', choices: [{ label: 'askMission', reply: 'supervisorReply' }] },
   { id: 'case-file', name: 'objectiveFile', intro: 'fileIntro', x: 1510, y: 1030, atlasCell: 0, region: 'hq', choices: [{ label: 'optionRecord', reply: 'resultRecord', clue: 'clueBudget' }, { label: 'optionMissingPage', reply: 'resultMissingPage', clue: 'clueMissingPage' }] },
-  { id: 'colleague', name: 'npcColleague', intro: 'colleagueIntro', x: 890, y: 1140, atlasCell: 7, region: 'campus', choices: [{ label: 'optionPolite', reply: 'resultPolite' }] },
+  { id: 'colleague', name: 'npcColleague', intro: 'colleagueIntro', x: 980, y: 1190, atlasCell: 7, region: 'campus', choices: [{ label: 'optionPolite', reply: 'resultPolite' }] },
   { id: 'informant', name: 'npcInformant', intro: 'informantIntro', x: 1180, y: 630, atlasCell: 2, region: 'oldTown', choices: [{ label: 'optionAskMeeting', reply: 'resultMeeting', clue: 'clueMeeting' }, { label: 'optionAskPackage', reply: 'resultPackage', clue: 'cluePackage' }] },
   { id: 'developer', name: 'npcDeveloper', intro: 'developerIntro', x: 1640, y: 840, atlasCell: 6, region: 'oldTown', choices: [{ label: 'optionPolite', reply: 'resultPolite' }] },
   { id: 'cafe-owner', name: 'npcCafe', intro: 'cafeIntro', x: 1210, y: 810, atlasCell: 3, region: 'harbor', choices: [{ label: 'optionCheckRegister', reply: 'resultRegister', clue: 'clueRegister' }] },
   { id: 'student', name: 'npcStudent', intro: 'studentIntro', x: 980, y: 930, atlasCell: 4, region: 'campus', choices: [{ label: 'optionStudentID', reply: 'resultStudentID', clue: 'clueStudentID' }] },
-  { id: 'treasurer', name: 'npcTreasurer', intro: 'treasurerIntro', x: 1480, y: 900, atlasCell: 5, region: 'campus', choices: [{ label: 'optionAccount', reply: 'resultAccount', clue: 'clueAccounts' }] },
-  { id: 'hill-guard', name: 'npcColleague', intro: 'colleagueIntro', x: 1240, y: 980, atlasCell: 7, region: 'hill', choices: [{ label: 'optionPolite', reply: 'resultPolite' }] },
+  { id: 'treasurer', name: 'npcTreasurer', intro: 'treasurerIntro', x: 1390, y: 890, atlasCell: 5, region: 'campus', choices: [{ label: 'optionAccount', reply: 'resultAccount', clue: 'clueAccounts' }] },
+  { id: 'hill-guard', name: 'npcColleague', intro: 'colleagueIntro', x: 1250, y: 875, atlasCell: 7, region: 'hill', choices: [{ label: 'optionPolite', reply: 'resultPolite' }] },
 ];
 
 export function unlocked(portal: WorldPortal, progress: { tutorialDone: boolean; informantInterviewed: boolean; hasAccountsClue: boolean }): boolean {

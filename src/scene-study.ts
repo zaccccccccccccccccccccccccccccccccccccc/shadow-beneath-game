@@ -10,6 +10,7 @@ const controls = Array.from(document.querySelectorAll<HTMLButtonElement>('.study
 controls.forEach(button => { button.disabled = true; });
 const model = mountCourtyard(host, {
   interactive: true,
+        onEnter:()=>document.getElementById('house-door')?.click(),
   onReady: () => {
     host.dataset.ready = 'true'; status.textContent = '拖曳旋轉街角 · 滾輪縮放';
     controls.forEach(button => { button.disabled = false; });

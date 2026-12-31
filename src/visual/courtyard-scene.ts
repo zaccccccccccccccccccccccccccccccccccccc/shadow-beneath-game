@@ -6,6 +6,7 @@ export type CourtyardView = 'perspective' | 'front' | 'side' | 'back';
 
 export interface CourtyardOptions {
   interactive?: boolean;
+  onEnter?: () => void;
   onReady?: () => void;
   onError?: (error: unknown) => void;
 }
@@ -396,8 +397,21 @@ export function mountCourtyard(host: HTMLElement, options: CourtyardOptions = {}
     listen(host, 'pointermove', updatePointer, { passive: true });
     listen(host, 'pointerleave', () => { pointer.set(0, 0); invalidate(); }, { passive: true });
     if (options.interactive) {
+      const down = new THREE.Vector2();
+      listen(canvas,'pointerup',event=>{
+        if(!options.onEnter || event.pointerId!==dragPointer || explodeTarget || explodeAmount>.01 || !model) return;
+        if(Math.hypot(event.clientX-down.x,event.clientY-down.y)>7)return;
+        const rect=canvas.getBoundingClientRect();
+        const ray=new THREE.Raycaster();
+        ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)*2/rect.width-1,1-(event.clientY-rect.top)*2/rect.height),camera);
+        const hit=ray.intersectObject(model.root,true)[0];
+        if(!hit)return;
+        const point=model.root.worldToLocal(hit.point.clone());
+        if(Math.abs(point.x-1.68)<.70 && point.y>0 && point.y<2.65 && Math.abs(point.z-1.52)<.32) options.onEnter();
+      });
       listen(canvas, 'pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0 || view !== 'perspective') return;
+        down.set(event.clientX,event.clientY);
+        if (!event.isPrimary || event.button !== 0) return;
         dragPointer = event.pointerId; dragX = event.clientX; dragY = event.clientY;
         canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = 'grabbing';
