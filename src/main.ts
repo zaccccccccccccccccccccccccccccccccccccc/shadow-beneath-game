@@ -103,7 +103,7 @@ function applyLocale(): void {
     try { continueButton.hidden = !hasGameSave(localStorage); } catch { continueButton.hidden = true; }
   }
   const musicLabel = document.getElementById('music-label');
-  if (musicLabel) musicLabel.textContent = locale === 'zh-Hans' ? '背景音乐' : '背景音樂';
+  if (musicLabel) musicLabel.textContent = locale === 'zh-Hans' ? '音乐与音效' : '音樂與音效';
   const gateCopy = locale === 'zh-Hans' ? {
     'gate-story': '一份只用十八天通过的审批。\n一页不在案卷里的账。\n今晚，从你亲眼看见的开始。',
     'gate-chapter-copy': '走访・聆听・把线索连起来', 'gate-footer-copy': '每一个选择，都应该有依据。',

@@ -257,7 +257,7 @@ export class IntroScene extends Phaser.Scene {
       const count = new Set(Object.values(cast)).size;
       const status = count > 1 ? (simplified ? '双声线' : '雙聲線')
         : count === 1 ? (simplified ? '单声线共用' : '單聲線共用')
-          : (simplified ? '暂无中文语音 · 自动阅读' : '暫無中文語音 · 自動閱讀');
+          : (simplified ? '未检测到中文声音 · 字幕自动翻页' : '未偵測到中文聲音 · 字幕自動翻頁');
       voice.textContent = `${voiceLabel()} · ${status}`;
       voice.title = Object.entries(cast).map(([actor, selected]) =>
         `${actor === 'rong-jie' ? '蓉姐' : '你'}：${selected.name} (${selected.localService ? '本機 / local' : '線上 / remote'})`).join('\n');

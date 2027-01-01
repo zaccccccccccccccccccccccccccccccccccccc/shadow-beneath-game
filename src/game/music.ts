@@ -1,3 +1,4 @@
+import {muteEffects} from './ui-cues';
 import type { RegionId } from './world-data';
 
 export type MusicZone = 'tutorial' | RegionId;
@@ -63,6 +64,7 @@ class DistrictMusic {
   private step = 0;
   private zone: MusicZone = 'tutorial';
   private enabled = true;
+  private zoneTimer?: number;
 
   constructor() {
     try {
@@ -79,7 +81,7 @@ class DistrictMusic {
       if (!Ctor) return null;
       this.context = new Ctor();
       this.master = this.context.createGain();
-      this.master.gain.value = this.enabled ? 0.55 : 0;
+      this.master.gain.value = this.enabled ? 0.35 : 0;
       const delay = this.context.createDelay(1.2);
       delay.delayTime.value = 0.38;
       this.echo = this.context.createGain();
@@ -115,23 +117,25 @@ class DistrictMusic {
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(this.master.gain.value, now);
     this.master.gain.linearRampToValueAtTime(0.0001, now + 0.22);
-    window.setTimeout(() => {
+    window.clearTimeout(this.zoneTimer);
+    this.zoneTimer = window.setTimeout(() => {
       if (!this.context || !this.master) return;
       this.master.gain.setValueAtTime(0.0001, this.context.currentTime);
-      this.master.gain.linearRampToValueAtTime(this.enabled ? 0.55 : 0.0001, this.context.currentTime + 0.5);
+      this.master.gain.linearRampToValueAtTime(this.enabled ? 0.35 : 0.0001, this.context.currentTime + 0.5);
       this.feedback?.gain.setTargetAtTime(profiles[this.zone].echo, this.context.currentTime, 0.18);
       this.step = 0;
     }, 240);
   }
 
   setEnabled(enabled: boolean): void {
+    muteEffects(!enabled);
     this.enabled = enabled;
     try { localStorage.setItem('under-shadow-music', enabled ? 'on' : 'off'); } catch { /* Music preference stays session-local. */ }
     const context = this.ensure();
     if (!context || !this.master) return;
     const now = context.currentTime;
     this.master.gain.cancelScheduledValues(now);
-    this.master.gain.linearRampToValueAtTime(enabled ? 0.55 : 0.0001, now + 0.35);
+    this.master.gain.linearRampToValueAtTime(enabled ? 0.35 : 0.0001, now + 0.35);
   }
 
   isEnabled(): boolean { return this.enabled; }

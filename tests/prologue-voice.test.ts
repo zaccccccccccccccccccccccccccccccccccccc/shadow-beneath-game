@@ -304,3 +304,21 @@ describe('intro skip and next lifecycle', () => {
     setLocale('zh-Hant');
   });
 });
+
+it('waits for the Chinese voice list and drops a skipped line before voices arrive',()=>{
+  vi.useFakeTimers();
+  const events=new EventTarget();
+  let voices:SpeechSynthesisVoice[]=[];
+  const speak=vi.fn(),error=vi.fn();
+  vi.stubGlobal('window',{speechSynthesis:Object.assign(events,{getVoices:()=>voices,speak,cancel:vi.fn(),resume:vi.fn()}),SpeechSynthesisUtterance:class{constructor(public text:string){}}});
+  const engine=createBrowserPrologueSpeech()!;
+  engine.speak('第一句',vi.fn(),error);
+  engine.cancel();
+  engine.speak('第二句',vi.fn(),error);
+  voices=[{name:'Tracy',lang:'zh-HK',voiceURI:'Tracy'} as SpeechSynthesisVoice];
+  events.dispatchEvent(new Event('voiceschanged'));
+  vi.runAllTimers();
+  expect(speak).toHaveBeenCalledTimes(1);
+  expect(speak.mock.calls[0][0].text).toBe('第二句');
+  expect(error).not.toHaveBeenCalled();
+});

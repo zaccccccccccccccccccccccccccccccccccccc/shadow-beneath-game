@@ -1,3 +1,4 @@
+import {cue} from './ui-cues';
 import '../evidence-board.css';
 import {
   evidenceBoards,
@@ -185,7 +186,7 @@ export function openEvidenceBoard(options: EvidenceBoardOptions): EvidenceBoardH
     const state = node('span', 'eb-card-state');
     const hint = node('span', 'eb-card-hint', available ? '點選閱讀 · 串連線索' : `尚缺 ${missingCount(card)} 項調查線索`);
     button.append(pin, serial, mark, cardHeading, state, hint);
-    button.addEventListener('click', () => chooseCard(card), { signal: events.signal });
+    button.addEventListener('click', () => {cue('page'); chooseCard(card);}, { signal: events.signal });
     grid.append(button);
     cardViews.set(card.id, { button, pin, state });
   }
@@ -299,7 +300,7 @@ export function openEvidenceBoard(options: EvidenceBoardOptions): EvidenceBoardH
       const result = attemptEvidenceLink(board, selected, card.id, acquiredIds, solved);
       selected = undefined;
       solved = restoreEvidenceBoardProgress({ [board.chapter]: result.solved }, board);
-      if (result.status === 'correct') persist();
+      if (result.status === 'correct') { persist(); cue('stamp'); }
       feedback(result.status, result.message + (result.status === 'correct' && solved.length === board.links.length ? ' 本幕的所有關聯都已確認。' : ''));
       updateProgress();
     }

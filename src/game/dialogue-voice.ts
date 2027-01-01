@@ -32,7 +32,9 @@ export function createDialogueVoiceControls() {
     status.textContent = '正在準備語音…';
     watchdog = setTimeout(() => { if(current === serial) status.textContent = '語音未開始，請點朗讀／重播；也請檢查分頁是否靜音'; }, 6000);
     speech.speak(text, () => { clearTimeout(watchdog); if(current === serial) status.textContent = '朗讀完畢'; },
-      () => { clearTimeout(watchdog); if(current === serial) status.textContent = '未能播放：請點重播，或確認裝置有中文語音及音量'; }, speaker,
+      () => { clearTimeout(watchdog); if(current === serial) status.textContent = window.speechSynthesis.getVoices().some(v=>/^(zh|yue)/i.test(v.lang))
+        ? '未能播放：請點重播，或確認裝置有中文語音及音量'
+        : '未能播放：瀏覽器未提供中文語音，可繼續閱讀字幕'; }, speaker,
       () => { clearTimeout(watchdog); if(current === serial) status.textContent = '正在朗讀'; });
   };
   const label = () => { toggle.textContent = enabled ? '語音：開' : '語音：關'; toggle.setAttribute('aria-pressed', String(enabled)); };

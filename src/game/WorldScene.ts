@@ -1,3 +1,4 @@
+import {cue} from './ui-cues';
 import { walkPose } from './walk-pose';
 import Phaser from 'phaser';
 import { spokenDialogue } from './dialogue-copy';
@@ -1236,6 +1237,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private showEvidenceCard(clue: CopyKey): void {
+    cue('page');
     const layer = this.add.container(0, 0).setScrollFactor(0).setDepth(125);
     const top = this.touchLayout ? 265 : 270;
     layer.add(this.add.rectangle(WIDTH / 2, top, 900, 142, 0x163440, 0.97).setStrokeStyle(3, 0xe8c76e));
@@ -2059,6 +2061,7 @@ export class WorldScene extends Phaser.Scene {
     const next = feedCompanion(this.companionProgress);
     if (!next) return;
     this.companionProgress = next;
+    cue('fruit');
     this.saveCompanionProgress();
     const after = getCompanionGrowthStage(next.fed).id;
     if (before !== after) this.showToast(spiritNames[this.selectedSpirit] + '進化了！新形態已加入同行。');

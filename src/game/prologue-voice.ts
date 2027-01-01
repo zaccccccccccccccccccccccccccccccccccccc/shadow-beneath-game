@@ -39,9 +39,28 @@ export function createBrowserPrologueSpeech(): PrologueSpeech | undefined {
   if (typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   const synth = window.speechSynthesis;
   let active: SpeechSynthesisUtterance | undefined;
+  let cancelPending:(()=>void)|undefined;
   return {
     speak(text, end, error, speaker = 'rong-jie', started): void {
-      const voice = selectPrologueVoices(synth.getVoices())[speaker];
+      cancelPending?.();
+      const voices=synth.getVoices();
+      if(!voices.length && synth.addEventListener){
+        const ready=()=>{
+          if(!synth.getVoices().length)return;
+          clear();
+          this.speak(text,end,error,speaker,started);
+        };
+        const timeout=setTimeout(()=>{clear();error()},1600);
+        const clear=()=>{
+          clearTimeout(timeout);
+          synth.removeEventListener('voiceschanged',ready);
+          cancelPending=undefined;
+        };
+        cancelPending=clear;
+        synth.addEventListener('voiceschanged',ready);
+        return;
+      }
+      const voice = selectPrologueVoices(voices)[speaker];
       // Do not let an English default voice read Chinese, or invent a missing voice.
       if (!voice) { error(); return; }
       const utterance = new window.SpeechSynthesisUtterance(text);
@@ -58,6 +77,7 @@ export function createBrowserPrologueSpeech(): PrologueSpeech | undefined {
       synth.speak(utterance);
     },
     cancel(): void {
+      cancelPending?.();
       if (!active) return;
       active.onend = null;
       active.onstart = null;
