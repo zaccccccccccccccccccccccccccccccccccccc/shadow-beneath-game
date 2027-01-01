@@ -87,10 +87,25 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    room.querySelector<HTMLElement>('.keeper')!.style.backgroundPositionX=['50%','0%','100%'][i%3];
    forms.replaceChildren();
    function display(k:number){
-     cabinet.querySelector('img')?.remove();
+ 
      const img=new Image(); img.alt=s.forms[k][lang]; img.src=art['./assets/visual/'+s.id+'-'+s.forms[k].id+'.webp'];
      img.style.height=[62,77,95][k]+'%';
-     buttons[i].append(img);
+     buttons.forEach((button,j)=>{
+       button.querySelector('img')?.remove();
+       const offset=(j-i+9)%6-3;
+       button.style.setProperty('--face',String(-offset*44)+'deg');
+       button.tabIndex=offset===0?0:-1;
+       if(Math.abs(offset)>1)return;
+       const pet=j===i?img:new Image();
+       if(j!==i){
+         const data=read?.(spirits[j].id);
+         const level=data?.owned?(data.fed>=6?2:data.fed>=3?1:0):0;
+         pet.src=art['./assets/visual/'+spirits[j].id+'-'+spirits[j].forms[level].id+'.webp'];
+         pet.alt=spirits[j].forms[level][lang];
+         pet.style.height='72%';
+       }
+       button.append(pet);
+     });
      Array.from(forms.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)));
    }
    s.forms.forEach((form,k)=>{

@@ -34,3 +34,8 @@ dialog.house{width:min(1180px,97vw);background:#21150f;border:2px ridge #ccac76}
 .house[open]{animation:inside .55s ease-out}
 @keyframes inside{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.house[open]{animation:none}}
+.house .cabinet button{transform:rotateY(calc(var(--i)*60deg)) translateZ(clamp(120px,25vw,295px)) rotateY(var(--face));transition:transform .68s ease}
+.house .cabinet button[aria-pressed=false]{background:linear-gradient(#1c273780,#4d2e17cc);box-shadow:0 9px #392515,0 9px 24px #0007}
+.house .cabinet button span{display:none}
+.house .cabinet button[aria-pressed=false] img{width:98%;filter:brightness(.88) drop-shadow(0 6px 4px #180e07)}
+@media(prefers-reduced-motion:reduce){.house .cabinet button{transition:none}}
