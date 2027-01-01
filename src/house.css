@@ -39,3 +39,12 @@ dialog.house{width:min(1180px,97vw);background:#21150f;border:2px ridge #ccac76}
 .house .cabinet button span{display:none}
 .house .cabinet button[aria-pressed=false] img{width:98%;filter:brightness(.88) drop-shadow(0 6px 4px #180e07)}
 @media(prefers-reduced-motion:reduce){.house .cabinet button{transition:none}}
+.house .cabinet button.sealed{font-size:clamp(38px,6vw,80px);align-items:center;color:#ffe2a6;font-family:Georgia,serif}
+.house .cabinet .sealed span{display:none}
+.house.entering .cabinet,.house.entering nav,.house.entering .plaque,.house.entering .keeper{display:none}
+.house.entering .room{height:min(72dvh,650px);background-position:center;animation:enter-window 1s ease-out}
+.house .room .inspect-case{position:absolute;left:50%;top:60%;transform:translateX(-50%);white-space:nowrap;background:#2d180ce8;color:#ffe4ac;border:2px ridge #ffdc90;font-size:16px;min-height:48px;animation:signal 1.7s infinite alternate}
+.inspect-case:before{content:'⌄';position:absolute;left:45%;bottom:105%;font-size:36px;color:#fff3ab;text-shadow:0 0 8px #fa3}
+@keyframes enter-window{from{background-size:auto 145%;filter:brightness(.35)}to{background-size:auto 110%;filter:brightness(1)}}
+@keyframes signal{to{box-shadow:0 0 28px #ffbf56;top:61%}}
+@media(prefers-reduced-motion:reduce){.house.entering .room,.house .room .inspect-case{animation:none}}
