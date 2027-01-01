@@ -15,7 +15,7 @@ describe('world renderer walking poses', () => {
   it('aligns measured head anchors without changing the foot baseline', () => {
     for (const [frame, center] of [332.5,275.5,333.5,278.5].entries()) {
       const right=getSideWalkSprite('right',frame*48), left=getSideWalkSprite('left',frame*48);
-      expect((center-313.5)*123/627+right.offsetX).toBeCloseTo(0,8);
+      expect((center-313.5)*180/627+right.offsetX).toBeCloseTo(0,8);
       expect(left.offsetX).toBeCloseTo(-right.offsetX,8);
     }
   });

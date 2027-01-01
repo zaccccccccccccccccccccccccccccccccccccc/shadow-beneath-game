@@ -1,3 +1,4 @@
+import { walkPose } from './walk-pose';
 import Phaser from 'phaser';
 import { spokenDialogue } from './dialogue-copy';
 import { createDialogueVoiceControls } from './dialogue-voice';
@@ -945,6 +946,7 @@ export class WorldScene extends Phaser.Scene {
     const next = moveAlongWalkableAxes(previousX, previousY, nx, ny, (x, y) => this.canOccupy(x, y), (from,to) => isWorldSegmentClear(from,to,districtMaps[this.area].blockers,DISTRICT_WIDTH,DISTRICT_HEIGHT));
     this.player.setPosition(next.x, next.y);
     const moved = next.moved;
+    if (moved && !this.walking) this.gaitDistance = 18;
     if (moved) this.gaitDistance += Math.hypot(next.x - previousX, next.y - previousY);
     if (moved && Phaser.Math.Distance.Between(this.player.x, this.player.y, 1190, 1120) > 90 && !this.tutorial.moved) { this.tutorial.moved = true; this.updateObjectives(true); }
     this.walking = moved;
@@ -987,19 +989,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private syncPlayerPose(): void {
-    if (this.walking && (this.facing === 'left' || this.facing === 'right')) {
-      // Bottom-row frames are the approved right-facing stride pair.
-      // Left movement is their exact horizontal mirror so each leg exchange matches.
-      const sprite = getSideWalkSprite(this.facing, this.gaitDistance);
-      this.actorSprite.setTexture('player-side-approved', sprite.frame).setFlipX(sprite.flipX).setOrigin(.5,1);
-      this.actorSprite.setScale(PLAYER_DISPLAY_HEIGHT / 627).setPosition(sprite.offsetX, 4).setAngle(0);
-      return;
-    }
-    if (this.walking && (this.facing==='front'||this.facing==='back')) {
-      const pose=getVerticalWalkRow(this.gaitDistance)===1?'a':'b';
-      const model=getPlayerVerticalRuntimeModel(this.facing,pose);
-      this.actorSprite.setTexture(model.textureKey,model.frameName).setFlipX(false).setOrigin(.5,1)
-        .setScale(model.scale).setPosition(model.offsetX,model.offsetY).setAngle(0);
+    if(this.walking){
+      walkPose(this,this.actorSprite,this.facing,this.gaitDistance);
       return;
     }
     const col = ({ front: 0, left: 1, right: 2, back: 3 } as const)[this.facing];
