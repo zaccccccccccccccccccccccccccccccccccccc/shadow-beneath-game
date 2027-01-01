@@ -84,7 +84,7 @@ function applyLocale(): void {
   const locale = getLocale();
   streetLabels();
   const house = document.getElementById('house-entry');
-  if(house) house.textContent = locale === 'zh-Hans' ? '街屋 · 六灵馆' : '街屋 · 六靈館';
+  if(house) house.textContent = locale === 'zh-Hans' ? '进屋看伙伴' : '進屋看伙伴';
   document.documentElement.lang = locale;
   document.title = locale === 'zh-Hans' ? '阴影之下 · 六幕连续调查' : '陰影之下 · 六幕連續調查';
   if (localeSelect) localeSelect.value = locale;

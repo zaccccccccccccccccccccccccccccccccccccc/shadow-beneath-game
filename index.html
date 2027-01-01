@@ -9,7 +9,7 @@
   <body data-game-ui="gate">
     <main id="app" aria-label="陰影之下遊戲畫面"></main>
     <section id="profile-gate" aria-label="設定調查員名稱">
-      <div class="gate-masthead"><a class="gate-brand" href="./" aria-label="尋光 · 陰影之下"><span aria-hidden="true">尋</span> 尋光製作 <i>AN INVESTIGATION IN SIX ACTS</i></a><a id="scene-link" href="./scene-study.html">走進街角 <span aria-hidden="true">↗</span></a></div>
+      <div class="gate-masthead"><a class="gate-brand" href="./" aria-label="尋光 · 陰影之下"><span aria-hidden="true">尋</span> 尋光製作 <i>AN INVESTIGATION IN SIX ACTS</i></a></div>
       <div class="gate-layout">
       <header class="gate-heading">
       <span class="gate-edition" aria-hidden="true">MACAU / 22:17 / RAIN</span>
@@ -21,7 +21,7 @@
       <figure class="gate-world" aria-label="可拖曳觀看的澳門街角立體場景">
         <button id="mentor-door" type="button"><span>蓉姐</span></button><div hidden id="gate-scene" class="gate-scene"><img class="gate-scene-fallback" src="/src/assets/visual/courtyard-cover.webp" alt="夜裡亮著燈的街角小店" /><div class="gate-scene-vignette" aria-hidden="true"></div></div>
         <span class="gate-scene-coordinate" aria-hidden="true">22°11′N<br>113°33′E</span>
-        <button type="button" id="turn-house" aria-pressed="false">轉動街屋</button><button type="button" id="house-entry">六靈館</button><figcaption><span class="scene-live-dot" aria-hidden="true"></span><span id="gate-scene-caption">雨停之前，還有一盞燈。</span><a id="gate-scene-open" href="./scene-study.html" aria-label="打開街角立體預覽">↗</a></figcaption>
+        <button type="button" id="house-entry">六靈館</button>
       </figure>
       <div class="gate-panel">
       <p id="gate-help">請留下你的調查員名字。</p>
@@ -44,10 +44,10 @@
       </label>
       <button id="start-game" type="button" disabled>進入檔案</button>
       <button id="continue-game" type="button" disabled hidden>繼續調查</button>
-      <div class="gate-extras">
+      <details class="gate-extras"><summary>更多展示</summary><button type="button" id="turn-house" aria-pressed="false">轉動街屋</button><a id="scene-link" href="./scene-study.html">走進街角 ↗</a>
       <button id="view-character-gallery" type="button" disabled>人物表情檔案預覽</button>
       <button id="start-walk-lab" type="button" disabled>測試靈獸步態</button>
-      </div>
+      </details>
       </div>
       </div>
       <footer class="gate-footer"><span id="gate-footer-copy">每一個選擇，都應該有依據。</span><span aria-hidden="true">尋光 / UNDER THE SHADOW</span></footer>

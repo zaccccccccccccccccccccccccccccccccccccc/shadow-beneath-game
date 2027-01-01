@@ -114,7 +114,7 @@ async function relocateFixture(page, area, point, entry) {
 
 async function openSpecies(page, spirit) {
   await pressGameplayKey(page, 'p', s => !!document.querySelector('dialog.house[open]'));
-  await page.locator('.inspect-case').click();
+  
   const signs = page.locator('.house nav button');
   assert.deepEqual(await signs.evaluateAll(nodes=>nodes.map(n=>n.textContent)), model.spirits.map(item=>item.name.hant));
   await signs.nth(model.spirits.findIndex(item=>item.id===spirit.id)).click();

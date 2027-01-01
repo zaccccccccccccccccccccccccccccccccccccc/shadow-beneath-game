@@ -48,3 +48,12 @@ dialog.house{width:min(1180px,97vw);background:#21150f;border:2px ridge #ccac76}
 @keyframes enter-window{from{background-size:auto 145%;filter:brightness(.35)}to{background-size:auto 110%;filter:brightness(1)}}
 @keyframes signal{to{box-shadow:0 0 28px #ffbf56;top:61%}}
 @media(prefers-reduced-motion:reduce){.house.entering .room,.house .room .inspect-case{animation:none}}
+.house.tour .room{height:clamp(240px,54dvh,580px);animation:none}
+.house.tour .feed[hidden]{display:none}
+.house.tour.entering :is(nav,.plaque){visibility:hidden;display:grid}
+.house.tour .street-shot{position:absolute;inset:0;z-index:50;background:url('./assets/visual/doorway.webp') 65% center/cover;animation:step-through 1.4s both;transform-origin:61% 42%}
+.house.tour{overflow-x:hidden}
+.house.tour:not(.entering) .cabinet{animation:reveal-case .5s ease-out}
+@keyframes step-through{0%{transform:scale(1)}60%{transform:scale(2.4);filter:brightness(1.4)}100%{transform:scale(3.4);opacity:0}}
+@keyframes reveal-case{from{opacity:0;translate:0 25px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.house.tour .street-shot,.house.tour:not(.entering) .cabinet{animation:none}}

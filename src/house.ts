@@ -12,36 +12,31 @@ const lessons = [
 ];
 type RecordOfSpirit = {owned:boolean; fed:number; snacks:number};
 export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, feed?:(id:SpiritId)=>void){
- if (!read) {
-   try {
-     const save = (key:string)=>JSON.parse(localStorage.getItem('under-shadow-'+key)||'{}') ?? {};
-     const fruits=save('species-fruits-v1');
-     const late=save('late-acts-v1');
-     const owned=[save('xiezhi-chapter1-claimed-v2')===true,save('act-two-v1').rewardClaimed,save('act-three-v1').rewardClaimed,...[4,5,6].map(i=>late[i]?.rewardClaimed)];
-     read=id=>{
-       const act=spirits.find(s=>s.id===id)!.unlockAct;
-       const record=fruits[id]??(act===1?save('xiezhi-v3'):{});
-       return {owned:!!owned[act-1],fed:Number(record.fed)||0,snacks:Number(record.snacks)||0};
-     };
-   }catch{ /* Private browsing can still display the catalogue. */ }
- }
+ const preview = !read;
+ const lookup = read ?? (()=>({owned:true,fed:6,snacks:0}));
  const tr=(tc:string,sc:string)=>simple?sc:tc;
  const lang=simple?'hans':'hant';
  const dialog=document.createElement('dialog');
- dialog.className='house entering';
+ dialog.className=preview?'house entering tour':'house';
  dialog.setAttribute('aria-label',tr('六靈館','六灵馆'));
  dialog.innerHTML=`<header><strong>尋光　／　${tr('六靈館','六灵馆')}</strong><button class="exit">${tr('離開','离开')} ×</button></header>
  <section class="room"><div class="keeper" aria-hidden="true"></div><div class="cabinet"></div></section>
  <nav aria-label="選擇精靈"></nav><section class="plaque" aria-live="polite"><h2></h2><p></p><div class="forms"></div><button class="feed"></button></section>`;
- const door=document.createElement('button');
- door.className='inspect-case';
- door.textContent=tr('✦　點擊展櫃，檢閱伙伴','✦　点击展柜，检阅伙伴');
- dialog.querySelector('.room')!.append(door);
- door.onclick=()=>{
-   dialog.classList.remove('entering');
-   door.remove();
-   dialog.querySelector<HTMLButtonElement>('.cabinet [aria-pressed=true]')?.focus();
- };
+ let timer=0;
+ if(preview){
+   const street=document.createElement('div');
+   street.className='street-shot';
+   street.setAttribute('aria-hidden','true');
+   dialog.append(street);
+   const enter=()=>{
+     window.clearTimeout(timer);
+     street.remove();
+     dialog.classList.remove('entering');
+     dialog.querySelector<HTMLButtonElement>('.cabinet [aria-pressed=true]')?.focus();
+   };
+   street.onclick=enter;
+   timer=window.setTimeout(enter,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1450);
+ }
  document.body.append(dialog);
  const cabinet=dialog.querySelector<HTMLElement>('.cabinet')!;
  const forms=dialog.querySelector<HTMLElement>('.forms')!;
@@ -71,7 +66,7 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
  const buttons=spirits.map((s,i)=>{
    const button=document.createElement('button');
    button.style.setProperty('--i',String(i));
-   const name=read?.(s.id).owned?s.name[lang]:'？';
+   const name=lookup(s.id).owned?s.name[lang]:'？';
    button.setAttribute('aria-label',name==='？'?tr('未領取','未领取')+' '+(i+1):name);
    button.innerHTML=`<span aria-hidden="true">✧</span>${name}`;
    button.onclick=()=>show(i);
@@ -80,7 +75,7 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
  });
  const tabs=spirits.map((s,i)=>{
    const sign=document.createElement('button');
-   sign.textContent=read?.(s.id).owned?s.name[lang]:'？';
+   sign.textContent=lookup(s.id).owned?s.name[lang]:'？';
    sign.setAttribute('aria-label',buttons[i].getAttribute('aria-label')!);sign.onclick=()=>show(i);
    dialog.querySelector('nav')!.append(sign);
    return sign;
@@ -90,7 +85,7 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    turn+=(i-selected+9)%6-3;
    selected=i;
    cabinet.style.setProperty('--turn',String(-turn*60)+'deg');
-   const s=spirits[i], progress=read?.(s.id);
+   const s=spirits[i], progress=lookup(s.id);
    const current=progress?.owned?(progress.fed>=6?2:progress.fed>=3?1:0):-1;
    buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));});
    const title=dialog.querySelector('h2')!;
@@ -101,12 +96,12 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    forms.replaceChildren();
    buttons.forEach((btn,j)=>{
      btn.querySelector('img')?.remove();
-     btn.classList.toggle('sealed',!read?.(spirits[j].id).owned);
+     btn.classList.toggle('sealed',!lookup(spirits[j].id).owned);
      const delta=(j-i+9)%6-3;
      btn.style.setProperty('--face',String(-delta*44)+'deg');
      btn.tabIndex=delta===0?0:-1;
      if(Math.abs(delta)!==1)return;
-     const other=spirits[j], saved=read?.(other.id);
+     const other=spirits[j], saved=lookup(other.id);
      if(!saved?.owned)return;
      const side=new Image();
      side.src=art['./assets/visual/'+other.id+'-'+other.forms[saved.fed>=6?2:saved.fed>=3?1:0].id+'.webp'];
@@ -136,10 +131,12 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    display(Math.max(0,current));
    action.textContent=progress?.owned?tr('查看與投餵','查看与投喂')+'  ↗':tr('第','第')+s.unlockAct+tr('幕領取','幕领取');
    if(progress?.owned && !feed) action.textContent=tr('已領取','已领取')+' · '+progress.fed+'/6';
+   action.hidden=preview;
    action.disabled=!progress?.owned || !feed;
    action.onclick=()=>{dialog.close();feed?.(s.id)};
    const note=document.createElement('small');
    note.textContent=s.fruit[lang]+'　'+(progress?.owned?tr('已餵','已喂')+' '+progress.fed+'/6 · '+tr('持有','持有')+' '+progress.snacks:tr('成長預覽 · 投餵 3、6 顆進化','成长预览 · 投喂 3、6 颗进化'));
+   if(preview) note.textContent=s.fruit[lang]+' · '+tr('完整圖鑑','完整图鉴');
    forms.append(note);
    note.dataset.summary=note.textContent;
    forms.onclick=refreshNote;
@@ -147,6 +144,7 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
    function refreshNote(){
      if(!note.isConnected)return;
      const k=Array.from(forms.querySelectorAll('button')).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+     if(preview){note.textContent=s.fruit[lang]+' · '+s.forms[k][lang];return}
      note.textContent=(k>current?tr('預覽 · ','预览 · '):k===current?tr('目前形態 · ','当前形态 · '):tr('已成長 · ','已成长 · '))+note.dataset.summary;
      }
  }
@@ -157,8 +155,8 @@ export function visitHouse(simple:boolean, read?:(id:SpiritId)=>RecordOfSpirit, 
  };
  dialog.addEventListener('keydown',key);
  dialog.querySelector('button')!.onclick=()=>dialog.close();
- dialog.onclose=()=>dialog.remove();
- show(Math.max(0,spirits.findIndex(s=>read?.(s.id).owned)));
+ dialog.onclose=()=>{window.clearTimeout(timer);dialog.remove()};
+ show(Math.max(0,spirits.findIndex(s=>lookup(s.id).owned)));
  dialog.showModal();
  return dialog;
 }

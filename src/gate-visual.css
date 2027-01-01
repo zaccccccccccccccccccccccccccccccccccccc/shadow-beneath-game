@@ -68,3 +68,5 @@
 .threshold-shot{position:fixed;inset:0;pointer-events:none;z-index:800;background:#110d09 url('./assets/visual/doorway.webp') 70% center/cover;transform-origin:62% 44%;animation:walk-in 1.45s both}
 @keyframes walk-in{0%{transform:scale(1)}70%{transform:scale(1.65);filter:brightness(1.35)}100%{transform:scale(2);opacity:0}}
 @media(max-width:680px){#profile-gate{background:#061820}#profile-gate .gate-world{background:url('./assets/visual/doorway.webp') 80% 38%/cover;margin:0 -20px;height:310px}#profile-gate .gate-world figcaption{left:0;right:0}#profile-gate .gate-world #turn-house{left:4%}#profile-gate .gate-world #turn-house,#profile-gate .gate-world #house-entry{bottom:18%}#profile-gate #mentor-door{inset:5% 6% 36% 6%}}
+#profile-gate details.gate-extras{display:block} .gate-extras summary{cursor:pointer;padding:12px 0;color:#c4bea7;font-size:13px}.gate-extras a{color:#eed9b5}
+
