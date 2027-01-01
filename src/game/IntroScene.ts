@@ -130,15 +130,39 @@ export class IntroScene extends Phaser.Scene {
     if(this.index>=2 && this.index<=3){
       const pass=this.index===2;
       const file=this.add.container(800,395).setAngle(pass?-5:3);
-      const art=this.add.image(0,0,pass?'badge-art':'file-art').setDisplaySize(500,pass?373:520);
+      const sourceKey=pass?'badge-art':'file-art';
+      const cutout=sourceKey+'-paper';
+      const height=pass?373:520;
+      if(!this.textures.exists(cutout)){
+        const paper=this.textures.createCanvas(cutout,1000,height*2);
+        if(paper){
+          const ctx=paper.context;
+          ctx.save();
+          ctx.scale(2,2);
+          ctx.beginPath();
+          if(pass){
+            ctx.roundRect(15,26,470,291,26);
+            ctx.roundRect(199,0,98,62,9);
+          }else{
+            ctx.roundRect(27,54,413,421,13);
+            ctx.roundRect(192,8,75,76,16);
+            ctx.roundRect(448,130,39,313,19);
+          }
+          ctx.clip();
+          ctx.drawImage(this.textures.get(sourceKey).getSourceImage() as HTMLImageElement,0,0,500,height);
+          ctx.restore();
+          paper.refresh();
+        }
+      }
+      const art=this.add.image(0,0,this.textures.exists(cutout)?cutout:sourceKey).setDisplaySize(500,height);
       file.add(art);
       const label=(x:number,y:number,copy:string,size:number,color='#432b1b')=>{
         const line=localizedText(this,x,y,copy,{fontSize:size+'px',color,fontStyle:'bold'}).setOrigin(.5);
-        if(line.width>212)line.setScale(212/line.width);
+        if(line.width>174)line.setScale(174/line.width);
         file.add(line);
       };
       if(pass){
-        label(72,-53,t('prologueIntern')+' · '+t('prologueBadge'),18);
+        label(72,-53,t('prologueBadge'),18);
         label(72,0,getPlayerName(),33);
         label(72,61,'VISITOR   /   017',17);
       }else{

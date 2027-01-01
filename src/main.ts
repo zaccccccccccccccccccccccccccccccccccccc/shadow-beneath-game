@@ -4,7 +4,7 @@ import { IntroScene } from './game/IntroScene';
 import { WorldScene } from './game/WorldScene';
 import { SpiritWalkLabScene } from './game/SpiritWalkLabScene';
 import { CharacterGalleryScene } from './game/CharacterGalleryScene';
-import { setPlayerName } from './game/profile';
+import { getPlayerName, setPlayerName } from './game/profile';
 import { hasGameSave, startFreshGame } from './game/save-session';
 import { getJoystickVector, requiresLandscapePrompt } from './game/mobile';
 import { getLocale, setLocale, t } from './game/localization';
@@ -59,6 +59,7 @@ function startGame(mode: 'game' | 'resume' | 'walk-lab' | 'gallery' = 'game'): v
 
 const gate = document.querySelector<HTMLElement>('#profile-gate');
 const nameInput = document.querySelector<HTMLInputElement>('#player-name');
+try { if(nameInput) nameInput.value=getPlayerName(); } catch { /* Keep the editable default. */ }
 const startButton = document.querySelector<HTMLButtonElement>('#start-game');
 const continueButton = document.querySelector<HTMLButtonElement>('#continue-game');
 const walkLabButton = document.querySelector<HTMLButtonElement>('#start-walk-lab');
