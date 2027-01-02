@@ -1,3 +1,4 @@
+import { createGameSpeech } from './cast';
 import office from '../assets/visual/office.webp';
 import entrance from '../assets/visual/doorway.webp';
 import badgeArt from '../assets/visual/pass.webp';
@@ -13,7 +14,7 @@ import { getPlayerName } from './profile';
 import { getLocale, localizedText, prologueCopy, t } from './localization';
 import { setMusicZone } from './music';
 import { wrapCjkText } from './text-layout';
-import { createBrowserPrologueSpeech, createProloguePlayback, selectPrologueVoices } from './prologue-voice';
+import { createProloguePlayback } from './prologue-voice';
 
 const WIDTH = 1600;
 const HEIGHT = 900;
@@ -51,7 +52,7 @@ export class IntroScene extends Phaser.Scene {
     this.advancing = false;
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     this.voiceEnabled = isDialogueVoiceEnabled();
-    this.playback = createProloguePlayback({ advance: () => this.advance(), speech: createBrowserPrologueSpeech() });
+    this.playback = createProloguePlayback({ advance: () => this.advance(), speech: createGameSpeech() });
     this.createControls();
     setMusicZone('tutorial');
     document.body.dataset.gameUi = 'intro';
@@ -237,38 +238,23 @@ export class IntroScene extends Phaser.Scene {
       controls.append(element);
       return element;
     };
-    const supported = Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
     const voiceLabel = () => simplified
-      ? `系统语音：${this.voiceEnabled ? '开' : '关（点击开启）'}`
-      : `系統語音：${this.voiceEnabled ? '開' : '關（點擊開啟）'}`;
+      ? `中文语音：${this.voiceEnabled ? '开' : '关（点击开启）'}`
+      : `中文語音：${this.voiceEnabled ? '開' : '關（點擊開啟）'}`;
     const voice = button(voiceLabel(), () => {
       if (this.transitioning) return;
       this.voiceEnabled = !this.voiceEnabled;
       setDialogueVoiceEnabled(this.voiceEnabled);
       updateVoiceStatus();
       voice.setAttribute('aria-pressed', String(this.voiceEnabled));
-      // Invoke speak synchronously inside the gesture; do not wait for voiceschanged.
       this.playCard();
     });
     Object.assign(voice.style, { flex: '1 1 360px', minWidth: '0', overflowWrap: 'anywhere' });
     const updateVoiceStatus = () => {
-      if (!supported) return;
-      const cast = selectPrologueVoices(window.speechSynthesis.getVoices());
-      const count = new Set(Object.values(cast)).size;
-      const status = count > 1 ? (simplified ? '双声线' : '雙聲線')
-        : count === 1 ? (simplified ? '单声线共用' : '單聲線共用')
-          : (simplified ? '未检测到中文声音 · 字幕自动翻页' : '未偵測到中文聲音 · 字幕自動翻頁');
-      voice.textContent = `${voiceLabel()} · ${status}`;
-      voice.title = Object.entries(cast).map(([actor, selected]) =>
-        `${actor === 'rong-jie' ? '蓉姐' : '你'}：${selected.name} (${selected.localService ? '本機 / local' : '線上 / remote'})`).join('\n');
+      voice.textContent = voiceLabel() + (simplified ? ' · 双人配音' : ' · 雙人配音');
     };
     updateVoiceStatus();
-    window.speechSynthesis?.addEventListener('voiceschanged', updateVoiceStatus);
     voice.setAttribute('aria-pressed', String(this.voiceEnabled));
-    if (!supported) {
-      voice.disabled = true;
-      voice.textContent = simplified ? '语音不可用 · 自动阅读' : '語音不可用 · 自動閱讀';
-    }
     button(simplified ? '下一页' : '下一頁', () => this.advance());
     button(simplified ? '跳过序幕 · Esc' : '跳過序幕 · Esc', () => this.beginWorld());
     document.body.append(controls);
@@ -299,7 +285,6 @@ export class IntroScene extends Phaser.Scene {
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', pagehide);
       window.removeEventListener('pageshow', pageshow);
-      window.speechSynthesis?.removeEventListener('voiceschanged', updateVoiceStatus);
     });
   }
 

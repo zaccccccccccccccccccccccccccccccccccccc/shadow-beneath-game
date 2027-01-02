@@ -13,8 +13,8 @@ import './styles.css';
 import './music-ui.css';
 import './gate-visual.css';
 import { visitHouse } from './house';
-document.getElementById('house-entry')?.addEventListener('click',()=>visitHouse(getLocale()==='zh-Hans'));
-import { mountGateVisual } from './visual-entry';
+document.getElementById('house-entry')?.addEventListener('click',()=>approachDoor(()=>{if(!document.querySelector('dialog[open]') && document.getElementById('profile-gate')?.isConnected)visitHouse(getLocale()==='zh-Hans')}));
+import { approachDoor, mountGateVisual } from './visual-entry';
 
 const disposeGateVisual = mountGateVisual();
 const facade=document.getElementById('gate-scene')!;

@@ -15,6 +15,7 @@ export interface CourtyardHandle {
   destroy(): void;
   setView(view: CourtyardView): void;
   setExploded(value: boolean): void;
+  enterDoor(open:()=>void): void;
   capturePng(): string;
   exportGLB(): Promise<Blob>;
   /** Mesh objects / full-model triangles / most recent render's actual draw calls. */
@@ -56,6 +57,10 @@ export function mountCourtyard(host: HTMLElement, options: CourtyardOptions = {}
   const perspective = new THREE.PerspectiveCamera(36, 1, 0.1, 90);
   const orthographic = new THREE.OrthographicCamera(-8, 8, 8, -8, 0.1, 90);
   const target = new THREE.Vector3(0, 3.05, 0.3);
+  const door = new THREE.Vector3(1.68,1.45,1.52);
+  const threshold = new THREE.Vector3(1.68,1.53,2.65);
+  let passage: { start:number; open:()=>void } | undefined;
+  let progress=0;
   let camera: THREE.Camera = perspective;
   const key = new THREE.DirectionalLight('#b5cbd8', 1.5);
   const fill = new THREE.HemisphereLight('#b9cddd', '#645747', 0.95);
@@ -162,7 +167,10 @@ export function mountCourtyard(host: HTMLElement, options: CourtyardOptions = {}
     distance = (distance * 1.06 + explodeAmount * 2.8) * zoom;
     perspective.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
       target.y + Math.sin(pitch) * distance, target.z + Math.cos(yaw) * Math.cos(pitch) * distance);
-    perspective.lookAt(target);
+    if(progress){
+      perspective.position.lerp(threshold,progress);
+      perspective.lookAt(target.clone().lerp(door,progress));
+    } else perspective.lookAt(target);
     (scene.fog as THREE.Fog).near = distance + 5;
     (scene.fog as THREE.Fog).far = distance + 32;
     perspective.far = Math.max(90, distance + 30);
@@ -203,9 +211,21 @@ export function mountCourtyard(host: HTMLElement, options: CourtyardOptions = {}
     explodeAmount = reducedMotion ? explodeTarget : THREE.MathUtils.lerp(explodeAmount, explodeTarget, blend);
     if (Math.abs(explodeTarget - explodeAmount) < 0.001) explodeAmount = explodeTarget;
     applyExploded();
+    if(passage){
+      const t=THREE.MathUtils.clamp((time-passage.start)/1100,0,1);
+      progress=t*t*(3-2*t);
+      if(t===1){
+        const {open}=passage;
+        passage=undefined;
+        open();
+        progress=0;
+        invalidate();
+        return;
+      }
+    }
     if (!draw()) return;
     const moving = !reducedMotion && view === 'perspective' && smoothedPointer.distanceToSquared(pointer) > 0.00001;
-    if (moving || explodeAmount !== explodeTarget) frame = requestAnimationFrame(tick);
+    if (passage || moving || explodeAmount !== explodeTarget) frame = requestAnimationFrame(tick);
     else lastTime = 0;
   }
 
@@ -248,6 +268,14 @@ export function mountCourtyard(host: HTMLElement, options: CourtyardOptions = {}
       if (disposed) return;
       explodeTarget = value ? 1 : 0;
       if (reducedMotion) { explodeAmount = explodeTarget; applyExploded(); }
+      invalidate();
+    },
+    enterDoor(open){
+      if(passage)return;
+      if(disposed || !model || reducedMotion || !canAnimate()){open();return;}
+      view='perspective';
+      explodeTarget=0;
+      passage={start:performance.now(),open};
       invalidate();
     },
     capturePng(): string {

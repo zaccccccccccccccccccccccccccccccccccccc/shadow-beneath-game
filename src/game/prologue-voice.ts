@@ -30,7 +30,7 @@ export function selectPrologueVoices(voices: readonly SpeechSynthesisVoice[]): P
 }
 
 export interface PrologueSpeech {
-  speak(text: string, end: () => void, error: () => void, speaker?: PrologueSpeaker, started?: () => void): void;
+  speak(text: string, end: () => void, error: () => void, speaker?: DialogueActor, started?: () => void): void;
   cancel(): void;
 }
 
@@ -60,14 +60,14 @@ export function createBrowserPrologueSpeech(): PrologueSpeech | undefined {
         synth.addEventListener('voiceschanged',ready);
         return;
       }
-      const voice = selectPrologueVoices(voices)[speaker];
+      const {voice,rate} = castForDialogue(voices,speaker);
       // Do not let an English default voice read Chinese, or invent a missing voice.
       if (!voice) { error(); return; }
       const utterance = new window.SpeechSynthesisUtterance(text);
       active = utterance; // Retain it until cancellation/completion (including on mobile).
       utterance.lang = voice.lang;
       utterance.voice = voice;
-      utterance.rate = characterProfiles[speaker].rate;
+      utterance.rate = rate;
       utterance.pitch = 1;
       utterance.volume = 1;
       utterance.onend = end;
@@ -149,4 +149,26 @@ export function createProloguePlayback(options: { advance: () => void; speech?: 
     stop,
     dispose(): void { if (!disposed) { disposed = true; stop(); } },
   };
+}
+
+export type DialogueActor = PrologueSpeaker | 'supervisor' | 'colleague' | 'informant' | 'developer' | 'cafe-owner' | 'student' | 'treasurer';
+
+const profiles = {
+  supervisor: ['player',0.9], colleague:['rong-jie',1.04], informant:['player',0.96],
+  developer:['player',0.94], 'cafe-owner':['player',0.91], student:['rong-jie',1.06], treasurer:['player',1.02]
+} as const;
+
+export function castForDialogue(voices: readonly SpeechSynthesisVoice[],actor:DialogueActor){
+  const leads=selectPrologueVoices(voices);
+  if(actor==='rong-jie'||actor==='player')return {voice:leads[actor],rate:actor==='player'?1.03:.96};
+  const [role,rate]=profiles[actor];
+  const choices=voices.filter(v=>/^(zh|yue)/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));
+  const used=new Set(Object.values(leads));
+  const voiceByActor=new Map<string,SpeechSynthesisVoice>();
+  for(const [id,[type]] of Object.entries(profiles)){
+    const preferred=type==='player'?/yun|kangkang|danny|zhiwei|康康|雲|云/i:/hui|yao|xiao|tracy|ting|sinji|曉|晓/i;
+    const choice=choices.find(v=>!used.has(v)&&preferred.test(v.name))??choices.find(v=>!used.has(v));
+    if(choice){used.add(choice);voiceByActor.set(id,choice);}
+  }
+  return {voice:voiceByActor.get(actor)??leads[role],rate};
 }

@@ -1,3 +1,4 @@
+import { dialogueActor } from './cast';
 import {cue} from './ui-cues';
 import { walkPose } from './walk-pose';
 import Phaser from 'phaser';
@@ -653,7 +654,7 @@ export class WorldScene extends Phaser.Scene {
     marker.y = Phaser.Math.Clamp(marker.y,127,DISTRICT_HEIGHT-78);
     this.mapLayer.add(marker);
     this.portalMarkers.push({portal,glow,tower,label,available:unlocked});
-    this.tweens.add({ targets: glow, alpha: 0.06, scale: 1.12, yoyo: true, repeat: -1, duration: 1150, ease: 'Sine.InOut' });
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches) this.tweens.add({ targets: glow, alpha: 0.42, yoyo: true, repeat: -1, duration: 1150, ease: 'Sine.InOut' });
   }
 
   private addWallFronts(area: RegionId, blockers: typeof districtMaps[RegionId]['blockers']): void {
@@ -1016,7 +1017,10 @@ export class WorldScene extends Phaser.Scene {
     }) ?? null;
     if (this.nearbyPortal && this.nearbyPortal !== previousPortal && this.nearbyPortal !== this.notifiedPortal) {
       this.notifiedPortal = this.nearbyPortal;
-      this.showToast(t('waystoneReach'));
+      const route=this.nearbyPortal;
+      this.showToast(this.portalUnlocked(route)
+        ? this.routeCaption(route,true)+'  ·  '+t('waystoneReach')
+        : this.lockMessage(route));
     }
     if (!this.nearbyPortal) this.notifiedPortal = null;
   }
@@ -1135,7 +1139,9 @@ export class WorldScene extends Phaser.Scene {
 
   private drawDialogue(item: WorldInteraction, body: string, choices: InteractionChoice[] | null): void {
     body = spokenDialogue(body);
-    this.dialogueVoice?.show(body, item.id === 'mentor' ? 'rong-jie' : 'player');
+    // Only read character speech; task prompts and evidence annotations are visual.
+    if (item.id==='case-file') this.dialogueVoice?.hide();
+    else this.dialogueVoice?.show(body.split('【已保存線索】')[0].trim(), dialogueActor(item.id));
     const layer = this.dialogueLayer;
     if (!layer) return;
     this.activeDialogueActions = choices?.map(choice => () => this.chooseDialogue(item, choice)) ?? [];
@@ -1312,12 +1318,22 @@ export class WorldScene extends Phaser.Scene {
   private updatePortalMarkers(): void {
     for(const marker of this.portalMarkers){
       const available=this.portalUnlocked(marker.portal);
+      const near = marker.portal === this.nearbyPortal;
+      const focused = marker.label.getData('focused') === true;
+      if(near!==focused){
+        marker.label.setData('focused',near);
+        marker.label.setBackgroundColor(near && available ? '#ffdc8d' : '#081d27f5');
+        marker.label.setColor(near && available ? '#122530' : available ? '#ffdf92' : '#d2dcdd');
+        marker.glow.setScale(near ? 1.18 : 1);
+      }
       if(available===marker.available) continue;
       marker.available=available;
       marker.glow.setFillStyle(available?0xffcd69:0x64737a,.24);
       if(available) marker.tower.clearTint();
       else marker.tower.setTint(0x687681);
-      marker.label.setText(this.routeCaption(marker.portal,available)).setColor(available?'#ffdf92':'#d2dcdd');
+      marker.label.setText(this.routeCaption(marker.portal,available))
+        .setBackgroundColor(near && available ? '#ffdc8d' : '#081d27f5')
+        .setColor(near && available ? '#122530' : available ? '#ffdf92' : '#d2dcdd');
     }
   }
 

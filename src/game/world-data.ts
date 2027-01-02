@@ -29,11 +29,31 @@ export interface DistrictMap {
   occluders?: WorldRect[];
 }
 
+// Trace vertices against the 420 × 280 reference. Feet collide with masonry,
+// while the overhanging greenery is composited separately above the actor.
+function edge(...coords: [number,number][]): WorldRect {
+  const polygon=coords.map(([x,y])=>({x:x*DISTRICT_WIDTH/420,y:y*DISTRICT_HEIGHT/280}));
+  const xs=polygon.map(p=>p.x),ys=polygon.map(p=>p.y);
+  const x=Math.min(...xs),y=Math.min(...ys);
+  return {x,y,width:Math.max(...xs)-x,height:Math.max(...ys)-y,polygon};
+}
+
 export const districtMaps: Record<RegionId, DistrictMap> = {
   hq: {
     id: 'hq', label: 'districtHQ', spawn: { x: 1190, y: 1120 }, overview: { x: 90, y: 160 },
     portals: [{ x: 2280, y: 700, width: 100, height: 190, target: 'oldTown', spawn: { x: 1600, y: 680 }, unlock: 'tutorial' }],
-    blockers: [{ x: 0, y: 0, width: 2220, height: 620 }, { x: 0, y: 1250, width: 330, height: 326 }, { x: 1850, y: 1250, width: 550, height: 326 }, { x: 300, y: 1370, width: 800, height: 130 }, { x: 1380, y: 1370, width: 840, height: 130 }, { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
+    occluders: [
+      edge([0,178],[34,199],[40,215],[0,245]),
+      edge([179,245],[209,237],[367,237],[420,214],[420,266],[179,266]),
+    ],
+    blockers: [
+      edge([0,0],[420,0],[420,50],[391,81],[391,110],[356,132],[304,133],[304,119],[266,119],[266,133],[225,133],[221,118],[199,118],[189,111.5],[141,111.5],[130,122],[116,122],[116,130],[94,130],[94,122],[62,130],[52,145],[44,156],[0,164]),
+      edge([0,185],[58,219],[58,280],[0,280]),
+      edge([41,202],[48,188],[118,188],[129,201],[129,227],[44,227]),
+      edge([323,190],[375,190],[399,162],[420,155],[420,280],[387,280],[385,247],[323,247]),
+      edge([241,240],[420,239],[420,280],[241,280]),
+      edge([54,240],[192,240],[192,263],[54,263]),
+      { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
   },
   oldTown: {
     id: 'oldTown', label: 'districtOldTown', spawn: { x: 1600, y: 680 }, overview: { x: 290, y: 120 },
@@ -79,7 +99,13 @@ export const districtMaps: Record<RegionId, DistrictMap> = {
       { x: 2180, y: 20, width: 180, height: 100, target: 'oldTown', spawn: { x: 1600, y: 680 } },
       { x: 2280, y: 700, width: 100, height: 190, target: 'campus', spawn: { x: 640, y: 792 } },
     ],
-    blockers: [{ x: 0, y: 1220, width: 2400, height: 356 }, { x: 0, y: 0, width: 1520, height: 720 }, { x: 1520, y: 0, width: 160, height: 620 }, { x: 0, y: 1130, width: 2400, height: 90 }, { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
+    occluders: [edge([32,154],[74,142],[84,154],[84,193],[32,193])],
+    blockers: [
+      edge([0,0],[307,0],[301,39],[294,109],[266,127],[205,127],[183,128],[113,128],[100,127],[84,136],[82,190],[0,199]),
+      edge([416,0],[420,0],[420,147],[385,136],[349,119],[345,103],[403,39]),
+      edge([0,193],[112,193],[112,185],[164,185],[164,194],[210,194],[210,185],[235,185],[235,194],[302,197],[327,194],[382,194],[420,185],[420,280],[0,280]),
+      {x:1637,y:881,width:31,height:180},
+      { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
   },
   hill: {
     id: 'hill', label: 'districtHill', spawn: { x: 205, y: 800 }, overview: { x: 295, y: 312 },
@@ -87,7 +113,15 @@ export const districtMaps: Record<RegionId, DistrictMap> = {
       { x: 20, y: 700, width: 100, height: 190, target: 'campus', spawn: { x: 1810, y: 788 } },
       { x: 1110, y: 1480, width: 180, height: 100, target: 'harbor', spawn: { x: 2100, y: 1080 }, unlock: 'accounts' },
     ],
-    blockers: [{ x: 1530, y: 0, width: 870, height: 800 }, { x: 500, y: 660, width: 700, height: 130 }, { x: 1510, y: 660, width: 890, height: 130 }, { x: 0, y: 0, width: 300, height: 430 }, { x: 0, y: 1100, width: 490, height: 500 }, { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
+    occluders: [
+      edge([68,139],[151,143],[229,155],[371,164],[409,146],[420,155],[420,213],[389,221],[286,209],[178,196],[103,179],[68,161]),
+    ],
+    blockers: [
+      edge([0,0],[420,0],[420,158],[395,164],[355,160],[295,147],[249,130],[157,138],[130,139],[85,139],[85,125],[96,103],[41,101],[0,107]),
+      edge([0,124],[24,132],[21,160],[50,180],[86,192],[86,245],[86,258],[86,280],[0,280]),
+      edge([69,149],[155,166],[218,178],[297,180],[381,184],[420,181],[420,224],[398,220],[378,239],[339,244],[115,238],[111,208],[109,194],[82,170]),
+      edge([32,280],[68,256],[101,253],[118,272],[179,275],[232,276],[311,275],[355,262],[388,266],[420,246],[420,280]),
+      { x: 0, y: 0, width: DISTRICT_WIDTH, height: 24 }, { x: 0, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: DISTRICT_WIDTH - 24, y: 0, width: 24, height: DISTRICT_HEIGHT }, { x: 0, y: DISTRICT_HEIGHT - 24, width: DISTRICT_WIDTH, height: 24 }],
   },
 };
 
